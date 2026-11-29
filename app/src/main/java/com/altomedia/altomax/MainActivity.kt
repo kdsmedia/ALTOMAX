@@ -267,7 +267,7 @@ class MainActivity : AppCompatActivity() {
                     connectPressed()
                 }
             } else {
-                showErrorDialog("Izin mikrofon diperlukan untuk menerima sinyal gitar dari splitter.")
+                showErrorDialog("Izin mikrofon diperlukan untuk menerima sinyal audio dari mikrofon headset.")
             }
         }
     }
@@ -279,11 +279,10 @@ class MainActivity : AppCompatActivity() {
         panel.addView(dialogTitle("HEADSET BELUM TERDETEKSI"))
         panel.addView(
             dialogBody(
-                "${info.warning ?: "Splitter TRRS belum terdeteksi."}\n\n" +
-                    "1. Pakai splitter TRRS 4-pole.\n" +
-                    "2. Gitar → jack MIC splitter.\n" +
-                    "3. Earphone / ampli → jack headphone splitter.\n" +
-                    "4. Colok splitter ke jack headset HP.\n\n" +
+                "${info.warning ?: "Headset belum terdeteksi."}\n\n" +
+                    "1. Pakai headset 4-pole dengan mikrofon.\n" +
+                    "2. Colok headset ke jack headset HP.\n" +
+                    "3. Pastikan mikrofon headset berfungsi.\n\n" +
                     "Tanpa headset, aplikasi memakai mic + speaker HP dan berisiko feedback."
             )
         )

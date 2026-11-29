@@ -1,8 +1,8 @@
 # ALTOMAX — Guitar Multi Effects (Android)
 
-Aplikasi efek gitar real-time untuk Android. Gitar masuk melalui input mikrofon
-splitter TRRS, hasil efek keluar ke earphone / speaker aktif / ampli melalui jack
-headphone HP. Semua pemrosesan audio berjalan di perangkat (offline, tanpa internet).
+Aplikasi efek gitar real-time untuk Android. Gitar masuk melalui mikrofon headset,
+hasil efek keluar ke earphone melalui jack headset HP. Semua pemrosesan audio
+berjalan di perangkat (offline, tanpa internet).
 
 - **Package**: `com.altomedia.altomax`
 - **Versi**: 1.0.0
@@ -28,8 +28,8 @@ headphone HP. Semua pemrosesan audio berjalan di perangkat (offline, tanpa inter
 - **Hum / ground-loop filter**: notch 50 Hz atau 60 Hz + 5 harmonisa, mode AUTO.
 - **Rumble filter** 70 Hz, **output limiter**, dan **input gain** 0–36 dB.
 - **Output volume** di header dan di Seting.
-- **Tombol HUBUNGKAN**: mendeteksi headset/splitter, memilih device input dan
-  output secara eksplisit, serta menampilkan status real-time.
+- **Tombol HUBUNGKAN**: mendeteksi headset, memilih device input dan output
+  secara eksplisit, serta menampilkan status real-time.
 - **Navigasi bawah**: EFEK / PRESET / SETING.
 
 <p align="center">
@@ -38,34 +38,36 @@ headphone HP. Semua pemrosesan audio berjalan di perangkat (offline, tanpa inter
   <img src="docs/img/pedal-dist.png" width="250" alt="Pedal distorsi">
 </p>
 
-## Koneksi audio (wajib dibaca)
+## Koneksi audio (jack headset HP)
 
-Gunakan **splitter TRRS 4-pole** (standar CTIA/AHJ):
+Aplikasi memakai jalur audio headset HP seperti biasa:
+
+- **Mikrofon headset** → input audio.
+- **Earphone headset** → output audio.
+
+Gunakan headset **4-pole** (standar CTIA/AHJ):
 
 | Bagian jack | Fungsi |
 |---|---|
-| Tip | Headphone kiri |
-| Ring 1 | Headphone kanan |
-| Ring 2 | Input mikrofon (gitar) |
+| Tip | Earphone kiri |
+| Ring 1 | Earphone kanan |
+| Ring 2 | Mikrofon |
 | Sleeve | Ground |
 
-1. Gitar → jack **MIC** splitter.
-2. Earphone / speaker aktif / ampli → jack **headphone** splitter.
-3. Splitter → jack headset HP.
-4. Buka ALTOMAX, tekan **HUBUNGKAN**.
-5. Status harus hijau **TERHUBUNG** (input dan output eksternal terdeteksi).
+1. Colok headset ke jack headset HP.
+2. Buka ALTOMAX, tekan **HUBUNGKAN**.
+3. Status harus hijau **TERHUBUNG** (input dan output headset terdeteksi).
 
 Jika status masih merah:
 
-- Pastikan splitter 4-pole, bukan 3-pole.
-- Splitter OMTP (Nokia lama) menukar mic dan ground. Gunakan CTIA/AHJ.
+- Pastikan headset 4-pole dengan mikrofon, bukan headphone 3-pole.
+- Headset OMTP (Nokia lama) menukar mic dan ground. Gunakan CTIA/AHJ.
 - Tekan **CEK ULANG PERANGKAT**.
 - Coba colok ulang; beberapa HP baru mendeteksi device setelah jack masuk penuh.
 
-> Pickup gitar pasif berimpedansi tinggi. Mic input HP dirancang untuk electret
-> mic, jadi sinyal gitar bisa kecil. Gunakan adapter gitar-ke-TRRS bila perlu,
-> lalu naikkan **INPUT GAIN** sampai meter INPUT sekitar **−18…−6 dB** saat
-> gitar dipetik keras.
+> Mikrofon headset dirancang untuk suara, bukan pickup gitar. Jika sinyal gitar
+> terlalu kecil, naikkan **INPUT GAIN** sampai meter INPUT sekitar **−18…−6 dB**
+> saat gitar dipetik keras.
 
 ## Menghilangkan noise dan dengung
 
@@ -171,7 +173,7 @@ app/src/main/java/com/altomedia/altomax/
 ├── MainActivity.kt          # izin, koneksi, lifecycle, dialog
 ├── audio/
 │   ├── AudioEngine.kt       # AudioRecord/AudioTrack, thread DSP, status
-│   └── AudioRoute.kt        # deteksi & pemilihan device TRRS/USB
+│   └── AudioRoute.kt        # deteksi & pemilihan device headset/USB
 ├── dsp/                     # gate, comp, hum, drive, mod, time, tone, chain
 ├── model/                   # EffectType, ChainConfig, presets, state
 └── ui/                      # pedal, knob, mini pedal, nav, 3 layar
@@ -179,10 +181,10 @@ app/src/main/java/com/altomedia/altomax/
 
 ## Batasan
 
-- Hanya audio **wired** (TRRS / USB). Bluetooth tidak dipakai karena latency
-  terlalu besar untuk bermain gitar.
-- Input mikrofon HP bukan instrument input; kualitas terbaik didapat dengan
-  adapter gitar-ke-TRRS yang benar.
+- Hanya audio **wired** (jack headset / USB). Bluetooth tidak dipakai karena
+  latency terlalu besar untuk bermain gitar.
+- Mikrofon headset bukan instrument input; kualitas terbaik didapat dengan
+  headset 4-pole yang baik.
 - Latency tergantung perangkat. Pilih buffer **LOW** di Seting bila stabil.
 - Audio berhenti saat aplikasi masuk background (kebijakan mikrofon Android).
 - Tidak ada perekaman / looper.

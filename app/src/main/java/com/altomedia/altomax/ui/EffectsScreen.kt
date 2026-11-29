@@ -154,7 +154,7 @@ class EffectsScreen(context: Context) : LinearLayout(context) {
         overlay.addView(textView(context, "AUDIO BELUM AKTIF", 13.5f, Palette.TEXT, context.condensedBold(), 0.12f, Gravity.CENTER))
         val hint = textView(
             context,
-            "Colok splitter TRRS ke jack headset HP.\nGitar → input MIC splitter, earphone/ampli → output.",
+            "Colok headset ke jack headset HP.\nInput dari mikrofon headset, output ke earphone.",
             9f, Palette.MUTED, context.regular(), 0f, Gravity.CENTER
         ).apply {
             setLineSpacing(dp(3f).toFloat(), 1f)

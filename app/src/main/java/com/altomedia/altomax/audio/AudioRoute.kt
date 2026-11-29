@@ -8,10 +8,10 @@ import android.os.Handler
 import android.os.Looper
 
 /**
- * Wired routing for the TRRS splitter setup:
- * guitar -> splitter mic input, splitter headphone output -> earphone / amp.
+ * Wired routing for the standard phone headset jack:
+ * headset microphone -> input, headset earpieces -> output.
  *
- * Android exposes such a splitter as TYPE_WIRED_HEADSET (input) and
+ * Android exposes a 4-pole headset as TYPE_WIRED_HEADSET (input) and
  * TYPE_WIRED_HEADSET / TYPE_WIRED_HEADPHONES (output). We treat the rig as
  * "ready" only when both sides are external, otherwise the built-in mic +
  * speaker would create a feedback loop.
@@ -79,7 +79,7 @@ object AudioRoute {
         if (device == null) return "Tidak terdeteksi"
         val name = device.productName?.toString()?.trim().orEmpty()
         val type = when (device.type) {
-            AudioDeviceInfo.TYPE_WIRED_HEADSET -> "Headset TRRS"
+            AudioDeviceInfo.TYPE_WIRED_HEADSET -> "Headset"
             AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "Headphone"
             AudioDeviceInfo.TYPE_USB_HEADSET -> "USB Headset"
             AudioDeviceInfo.TYPE_USB_DEVICE -> "USB Audio"
@@ -107,9 +107,9 @@ object AudioRoute {
                 output.type == AudioDeviceInfo.TYPE_USB_DEVICE
             )
         val warning = when {
-            !externalInput && !externalOutput -> "Splitter / headset belum terdeteksi"
-            !externalInput -> "Input masih mic bawaan. Cek colokan splitter TRRS."
-            !externalOutput -> "Output masih speaker HP. Colok earphone / ampli."
+            !externalInput && !externalOutput -> "Headset belum terdeteksi"
+            !externalInput -> "Input masih mic bawaan. Cek colokan headset."
+            !externalOutput -> "Output masih speaker HP. Colok headset/earphone."
             else -> null
         }
         return Info(

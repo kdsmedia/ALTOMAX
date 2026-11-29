@@ -24,8 +24,8 @@ import kotlin.math.max
 /**
  * Real-time guitar audio path.
  *
- * Wired TRRS headset: the headset microphone is the input and the headset
- * earpieces are the output. Devices are selected explicitly (preferredDevice)
+ * Wired headset: the headset microphone is the input and the headset earpieces
+ * are the output. Devices are selected explicitly (preferredDevice)
  * so Android does not silently fall back to the built-in mic/speaker while a
  * headset is connected. UNPROCESSED / VOICE_RECOGNITION sources are preferred
  * because AGC, noise suppression and AEC destroy guitar tone.

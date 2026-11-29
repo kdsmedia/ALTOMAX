@@ -107,17 +107,17 @@ class SettingsScreen(context: Context) : LinearLayout(context) {
         content.addView(context.sectionTitle("ROUTING & LATENCY"))
         val routing = context.card(14f)
         routing.addView(miniLabel("SUMBER INPUT"))
-        inputSeg = Segmented(context, listOf("AUTO", "HEADSET", "MIC HP"), AppState.inputSource) { i ->
+        inputSeg = Segmented(context, listOf("HEADSET", "MIC HP"), if (AppState.inputSource == 2) 1 else 0) { i ->
             if (!suppress) {
-                AppState.updateAudioSettings(inputSource = i)
+                AppState.updateAudioSettings(inputSource = if (i == 0) 1 else 2)
                 onAudioRestart?.invoke()
             }
         }
         routing.addView(inputSeg, matchWrap(6f))
         routing.addView(miniLabel("OUTPUT"))
-        outputSeg = Segmented(context, listOf("AUTO", "HEADSET", "SPEAKER"), AppState.outputRoute) { i ->
+        outputSeg = Segmented(context, listOf("HEADSET", "SPEAKER"), if (AppState.outputRoute == 2) 1 else 0) { i ->
             if (!suppress) {
-                AppState.updateAudioSettings(outputRoute = i)
+                AppState.updateAudioSettings(outputRoute = if (i == 0) 1 else 2)
                 onAudioRestart?.invoke()
             }
         }
@@ -200,8 +200,8 @@ class SettingsScreen(context: Context) : LinearLayout(context) {
         guide.addView(
             textView(
                 context,
-                "1. Gunakan splitter TRRS 4-pole. Gitar masuk ke jack MIC, earphone / speaker aktif / ampli ke jack headphone.\n\n" +
-                    "2. Colok splitter ke jack headset HP, lalu tekan HUBUNGKAN. Status harus hijau TERHUBUNG.\n\n" +
+                "1. Gunakan headset 4-pole dengan mikrofon. Mikrofon headset menjadi input audio, earphone menjadi output.\n\n" +
+                    "2. Colok headset ke jack headset HP, lalu tekan HUBUNGKAN. Status harus hijau TERHUBUNG.\n\n" +
                     "3. Jangan mengisi daya saat bermain. Charger membuat ground loop → dengung. Filter 50 Hz membantu, tetapi mencabut charger adalah solusi terbaik.\n\n" +
                     "4. Nyalakan mode pesawat bila masih ada noise digital dari sinyal HP.\n\n" +
                     "5. Atur volume media HP 70–80%, lalu atur OUTPUT di aplikasi.\n\n" +
@@ -271,8 +271,8 @@ class SettingsScreen(context: Context) : LinearLayout(context) {
 
     fun refresh() {
         suppress = true
-        inputSeg.select(AppState.inputSource)
-        outputSeg.select(AppState.outputRoute)
+        inputSeg.select(if (AppState.inputSource == 2) 1 else 0)
+        outputSeg.select(if (AppState.outputRoute == 2) 1 else 0)
         rateSeg.select(if (AppState.sampleRate == 44100) 0 else 1)
         bufferSeg.select(AppState.bufferMode)
         humSeg.select(AppState.humMode)

@@ -36,8 +36,8 @@ object AppState {
 
     var sampleRate = 48000
     var bufferMode = 0
-    var inputSource = 0
-    var outputRoute = 0
+    var inputSource = 1
+    var outputRoute = 1
 
     var selectedSlot = 1
     var currentPresetId = "factory-clean"
@@ -275,9 +275,9 @@ object AppState {
                 gateMasterOn = o.optBoolean("gate", true)
                 sampleRate = if (o.optInt("sr", 48000) == 44100) 44100 else 48000
                 bufferMode = o.optInt("buf", 0).coerceIn(0, 2)
-                inputSource = o.optInt("in", 0).coerceIn(0, 2)
-                outputRoute = o.optInt("out", 0).coerceIn(0, 2)
-                selectedSlot = o.optInt("sel", 3).coerceIn(0, ChainLayout.COUNT - 1)
+                inputSource = o.optInt("in", 1).coerceIn(0, 2)
+                outputRoute = o.optInt("out", 1).coerceIn(0, 2)
+                selectedSlot = o.optInt("sel", 1).coerceIn(0, ChainLayout.COUNT - 1)
                 currentPresetId = o.optString("presetId", "factory-clean")
                 currentPresetName = o.optString("presetName", "CLEAN ROOM")
                 true
@@ -320,9 +320,9 @@ object AppState {
         gateMasterOn = o.optBoolean("gate", true)
         sampleRate = if (o.optInt("sr", 48000) == 44100) 44100 else 48000
         bufferMode = o.optInt("buf", 0).coerceIn(0, 2)
-        inputSource = o.optInt("in", 0).coerceIn(0, 2)
-        outputRoute = o.optInt("out", 0).coerceIn(0, 2)
-        selectedSlot = o.optInt("sel", 3).coerceIn(0, ChainLayout.COUNT - 1)
+        inputSource = o.optInt("in", 1).coerceIn(0, 2)
+        outputRoute = o.optInt("out", 1).coerceIn(0, 2)
+        selectedSlot = o.optInt("sel", 1).coerceIn(0, ChainLayout.COUNT - 1)
         currentPresetId = o.optString("presetId", "factory-clean")
         currentPresetName = o.optString("presetName", "CLEAN ROOM")
         commit()

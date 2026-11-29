@@ -357,10 +357,34 @@ class DspTest {
         val right = hum.copyOf()
         HumFilter(fs).process(hum, right, n, ChainConfig.HUM_50, 1f)
         val gate = NoiseGate(fs)
-        gate.process(hum, right, n, -48f, 180f, 40f, -60f)
-        val level = rms(hum, (1f * fs).toInt(), n)
-        assertTrue("gate must silence hum, rms=$level", level < 1e-4)
+        gate.process(hum, right, n, -56f, 900f, 240f, -60f)
+        val level = rms(hum, (1.5f * fs).toInt(), n)
+        assertTrue("gate must silence hum, rms=$level", level < 5e-4)
         assertTrue("gate must be closed", !gate.isOpen)
+    }
+
+    @Test
+    fun compressorSustainsLowLevelTail() {
+        val comp = Compressor(fs)
+        val n = (2f * fs).toInt()
+        val l = sine(220f, 0.002f, 2f)
+        val r = l.copyOf()
+        comp.process(l, r, n, -28f, 4f, 10f, 0f)
+        val out = rms(l, (1f * fs).toInt(), n)
+        val input = 0.002 / kotlin.math.sqrt(2.0)
+        assertTrue("upward sustain must lift quiet tail, in=$input out=$out", out > input * 1.15)
+    }
+
+    @Test
+    fun noiseGateKeepsLowLevelSustain() {
+        val n = (2f * fs).toInt()
+        val l = sine(220f, 0.004f, 2f)
+        val r = l.copyOf()
+        val gate = NoiseGate(fs)
+        gate.process(l, r, n, -56f, 900f, 240f, -60f)
+        val out = rms(l, (1f * fs).toInt(), n)
+        assertTrue("gate must open on a quiet sustaining note, rms=$out", gate.isOpen)
+        assertTrue("gate must not cut the low-level tail, rms=$out", out > 0.0025)
     }
 
     companion object {

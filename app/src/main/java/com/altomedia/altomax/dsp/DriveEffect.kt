@@ -122,8 +122,8 @@ class DriveEffect(private val fs: Float, private val type: EffectType) {
 
         val targetLevel = level * 1.15f
         val fuzzGate = type == EffectType.FUZZ
-        val gateThreshold = if (fuzzGate) dbToGain(-70f + fourth * 20f) else 0f
-        val gateCoef = 1f - exp(-1f / (fs * 0.06f))
+        val gateThreshold = if (fuzzGate) dbToGain(-80f + fourth * 10f) else 0f
+        val gateCoef = 1f - exp(-1f / (fs * 0.15f))
 
         for (i in 0 until frames) {
             driveSmooth += 0.002f * (targetDrive - driveSmooth)

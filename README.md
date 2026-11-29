@@ -28,6 +28,8 @@ berjalan di perangkat (offline, tanpa internet).
 - **10 preset pabrik** + simpan / hapus preset sendiri.
 - **Noise gate wajib** (master switch) di semua preset; detektor gate memakai
   high-pass 120 Hz supaya hum 50/100 Hz tidak membuka gate.
+- **Sustain alami**: ambang gate preset -50…-56 dB dengan release 500–1000 ms,
+  plus kompresor dengan upward sustain lembut agar nada melodi tidak terpotong.
 - **Hum / ground-loop filter**: notch 50 Hz atau 60 Hz + 10 harmonisa, mode AUTO.
 - **Rumble filter** 70 Hz, **output limiter**, dan **input gain** 0–36 dB.
 - **Output volume** di header dan di Seting.
@@ -164,7 +166,9 @@ input gain → hum notch (10 harmonisa) → HPF 70 Hz → noise gate → compres
 - Delay memakai interpolasi fractional; indeks dihitung dengan `floor()` agar
   aman untuk delay panjang (bug presisi float sudah diperbaiki).
 - Gate memakai detektor high-pass 120 Hz, hysteresis, hold, attack 0.6 ms,
-  dan release yang bisa diatur.
+  dan release 500–1000 ms di preset agar ekor nada tidak terpotong.
+- Compressor memberi upward sustain maksimal +5 dB pada level rendah; gate tetap
+  menutup saat benar-benar senyap.
 - Hum filter memakai biquad notch Q=16 pada fundamental + 10 harmonisa.
 - Limiter memakai soft-clip ceiling 0.985 dan release 140 ms.
 - Audio engine: `AudioRecord` mono (float atau PCM16) → DSP per blok →
@@ -178,7 +182,7 @@ input gain → hum notch (10 harmonisa) → HPF 70 Hz → noise gate → compres
 ./gradlew :app:testDebugUnitTest
 ```
 
-26 tes berjalan di JVM:
+28 tes berjalan di JVM:
 
 - Notch 50 Hz menolak hum >35 dB dan tetap melewatkan gitar.
 - Hum filter menekan 50 Hz >40 dB.
@@ -187,6 +191,7 @@ input gain → hum notch (10 harmonisa) → HPF 70 Hz → noise gate → compres
 - Delay berbunyi tepat pada waktu yang dipilih; reverb punya ekor yang meluruh.
 - Setiap tipe efek dan setiap preset pabrik: finite, bounded, dan audible.
 - Level 10 preset pabrik berada dalam rentang <1,6x (gain staging konsisten).
+- Nada level rendah tetap lolos gate (sustain) dan kompresor menaikkan ekor nada.
 - Hum 50/100/150/250 Hz diredam; hum + noise ditutup gate hingga < -80 dBFS.
 - Preset JSON round-trip; data rusak jatuh ke default dengan aman.
 - Demo render 10 preset pabrik ditulis sebagai WAV untuk didengarkan.

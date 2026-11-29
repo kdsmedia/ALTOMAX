@@ -115,7 +115,7 @@ class Compressor(private val fs: Float) {
             env += (if (x > env) attack else releaseSmooth) * (x - env)
 
             var target = 1f
-            if (env > threshold * 0.5f && env > 1e-7f) {
+            if (env > 1e-7f) {
                 val over = env / threshold
                 if (over >= knee) {
                     target = over.pow(slope)
@@ -124,6 +124,9 @@ class Compressor(private val fs: Float) {
                     val dbOver = 20f * ln(over) / ln(10f)
                     val comp = (dbOver + kneeDb) * (dbOver + kneeDb) / (4f * kneeDb) * slope
                     target = dbToGain(comp)
+                } else {
+                    // Gentle upward sustain for the decaying tail, capped at +5 dB.
+                    target = (1f / over.coerceAtLeast(1e-4f)).pow(0.12f).coerceIn(1f, 1.8f)
                 }
             }
 

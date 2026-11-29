@@ -33,6 +33,11 @@ export JAVA_HOME=/path/to/jdk-21
 - Custom views reuse `Paint`. Always set `paint.alpha = 255` before assigning a
   shader, otherwise alpha leaks from earlier shadow/text draws and the pedal
   renders semi-transparent.
+- `PedalView` intercepts horizontal swipes to change pedal; knob drags are
+  vertical, so keep the `abs(dx) > abs(dy) * 1.5` threshold. `ACTION_CANCEL`
+  from the intercept is handled by `KnobView` so long-press reset does not fire.
+- Audio routing is for a 4-pole (TRRS) headset: `TYPE_WIRED_HEADSET` = mic +
+  stereo output; `TYPE_WIRED_HEADPHONES` = 3-pole output only and is warned about.
 - Local `dp()` helpers in custom views return `Float`; use `.toInt()` for
   `LayoutParams` / `MeasureSpec`.
 - Do not commit `keystore.properties`, `keystore/`, `*.jks`, or `local.properties`.

@@ -280,7 +280,7 @@ class MainActivity : AppCompatActivity() {
         panel.addView(
             dialogBody(
                 "${info.warning ?: "Headset belum terdeteksi."}\n\n" +
-                    "1. Pakai headset 4-pole dengan mikrofon.\n" +
+                    "1. Pakai headset 4-pole / 4 kontak (jack 3.5 mm TRRS).\n" +
                     "2. Colok headset ke jack headset HP.\n" +
                     "3. Pastikan mikrofon headset berfungsi.\n\n" +
                     "Tanpa headset, aplikasi memakai mic + speaker HP dan berisiko feedback."

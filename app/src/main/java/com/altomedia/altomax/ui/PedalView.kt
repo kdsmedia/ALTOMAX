@@ -14,8 +14,10 @@ import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.widget.FrameLayout
 import com.altomedia.altomax.model.EffectType
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -28,6 +30,8 @@ class PedalView @JvmOverloads constructor(
     var onParamChange: ((Int, Float) -> Unit)? = null
     var onParamReset: ((Int) -> Unit)? = null
     var onToggle: (() -> Unit)? = null
+    /** -1 = previous pedal, +1 = next pedal. */
+    var onSwipe: ((Int) -> Unit)? = null
 
     private val knobs = Array(4) { KnobView(context) }
     private val footswitch = FootswitchView(context)
@@ -63,6 +67,10 @@ class PedalView @JvmOverloads constructor(
     private val jackPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ledPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val clipPath = Path()
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private var downX = 0f
+    private var downY = 0f
+    private var swiping = false
 
     init {
         setWillNotDraw(false)
@@ -111,6 +119,61 @@ class PedalView @JvmOverloads constructor(
         enabled = on
         knobs.forEach { it.active = on }
         invalidate()
+    }
+
+    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = ev.x
+                downY = ev.y
+                swiping = false
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val dx = ev.x - downX
+                val dy = ev.y - downY
+                if (!swiping && abs(dx) > touchSlop * 2 && abs(dx) > abs(dy) * 1.5f) {
+                    swiping = true
+                    return true
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> swiping = false
+        }
+        return false
+    }
+
+    override fun onTouchEvent(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = ev.x
+                downY = ev.y
+                swiping = false
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!swiping) {
+                    val dx = ev.x - downX
+                    val dy = ev.y - downY
+                    if (abs(dx) > touchSlop * 2 && abs(dx) > abs(dy) * 1.5f) swiping = true
+                }
+                return true
+            }
+            MotionEvent.ACTION_UP -> {
+                if (swiping) {
+                    val dx = ev.x - downX
+                    if (abs(dx) > dp(44f)) {
+                        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        onSwipe?.invoke(if (dx < 0) 1 else -1)
+                    }
+                }
+                swiping = false
+                return true
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                swiping = false
+                return true
+            }
+        }
+        return super.onTouchEvent(ev)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

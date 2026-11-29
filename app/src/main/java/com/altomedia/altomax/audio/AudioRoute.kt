@@ -8,13 +8,15 @@ import android.os.Handler
 import android.os.Looper
 
 /**
- * Wired routing for the standard phone headset jack:
- * headset microphone -> input, headset earpieces -> output.
+ * Wired routing for the standard 3.5 mm headset jack.
  *
- * Android exposes a 4-pole headset as TYPE_WIRED_HEADSET (input) and
- * TYPE_WIRED_HEADSET / TYPE_WIRED_HEADPHONES (output). We treat the rig as
- * "ready" only when both sides are external, otherwise the built-in mic +
- * speaker would create a feedback loop.
+ * A 4-pole (TRRS) headset has four contacts: Tip = left, Ring 1 = right,
+ * Ring 2 = microphone, Sleeve = ground. Android exposes it as
+ * TYPE_WIRED_HEADSET (mic input + stereo output). A 3-pole (TRS) headphone
+ * exposes output only and appears as TYPE_WIRED_HEADPHONES.
+ *
+ * We treat the rig as "ready" only when both input and output are external,
+ * otherwise the built-in mic + speaker would create a feedback loop.
  */
 object AudioRoute {
 
@@ -26,6 +28,7 @@ object AudioRoute {
         val externalInput: Boolean,
         val externalOutput: Boolean,
         val ready: Boolean,
+        val fourPole: Boolean,
         val warning: String?,
     )
 
@@ -79,7 +82,7 @@ object AudioRoute {
         if (device == null) return "Tidak terdeteksi"
         val name = device.productName?.toString()?.trim().orEmpty()
         val type = when (device.type) {
-            AudioDeviceInfo.TYPE_WIRED_HEADSET -> "Headset"
+            AudioDeviceInfo.TYPE_WIRED_HEADSET -> "Headset 4-pole"
             AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "Headphone"
             AudioDeviceInfo.TYPE_USB_HEADSET -> "USB Headset"
             AudioDeviceInfo.TYPE_USB_DEVICE -> "USB Audio"
@@ -106,20 +109,34 @@ object AudioRoute {
                 output.type == AudioDeviceInfo.TYPE_USB_HEADSET ||
                 output.type == AudioDeviceInfo.TYPE_USB_DEVICE
             )
+        val fourPole = input?.type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
+            output?.type == AudioDeviceInfo.TYPE_WIRED_HEADSET
+        val headphonesOnly = output?.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES &&
+            input?.type != AudioDeviceInfo.TYPE_WIRED_HEADSET
         val warning = when {
-            !externalInput && !externalOutput -> "Headset belum terdeteksi"
-            !externalInput -> "Input masih mic bawaan. Cek colokan headset."
-            !externalOutput -> "Output masih speaker HP. Colok headset/earphone."
+            !externalInput && !externalOutput ->
+                "Headset 4-pole (TRRS) belum terdeteksi"
+            !externalInput && headphonesOnly ->
+                "Headphone 3-pole terdeteksi. Gunakan headset 4-pole (TRRS) agar mikrofon aktif."
+            !externalInput ->
+                "Mikrofon headset belum terdeteksi. Gunakan headset 4-pole (TRRS)."
+            !externalOutput ->
+                "Output masih speaker HP. Colok headset 4-pole."
             else -> null
         }
         return Info(
             input = input,
             output = output,
             inputLabel = label(input),
-            outputLabel = label(output),
+            outputLabel = if (fourPole && output?.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES) {
+                "Headset 4-pole"
+            } else {
+                label(output)
+            },
             externalInput = externalInput,
             externalOutput = externalOutput,
             ready = externalInput && externalOutput,
+            fourPole = fourPole,
             warning = warning,
         )
     }

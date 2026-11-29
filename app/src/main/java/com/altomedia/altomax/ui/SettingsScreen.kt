@@ -200,7 +200,7 @@ class SettingsScreen(context: Context) : LinearLayout(context) {
         guide.addView(
             textView(
                 context,
-                "1. Gunakan headset 4-pole dengan mikrofon. Mikrofon headset menjadi input audio, earphone menjadi output.\n\n" +
+                "1. Gunakan headset 4-pole / 4 kontak (jack 3.5 mm TRRS: L, R, Mic, GND). Mikrofon menjadi input, earphone menjadi output.\n\n" +
                     "2. Colok headset ke jack headset HP, lalu tekan HUBUNGKAN. Status harus hijau TERHUBUNG.\n\n" +
                     "3. Jangan mengisi daya saat bermain. Charger membuat ground loop → dengung. Filter 50 Hz membantu, tetapi mencabut charger adalah solusi terbaik.\n\n" +
                     "4. Nyalakan mode pesawat bila masih ada noise digital dari sinyal HP.\n\n" +

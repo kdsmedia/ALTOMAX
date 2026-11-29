@@ -20,7 +20,8 @@ berjalan di perangkat (offline, tanpa internet).
 
 - **14 tipe efek**: Noise Gate, Compressor, Auto-Wah, Overdrive, Distortion,
   Fuzz, Chorus, Flanger, Phaser, Tremolo, EQ 3-band, Delay, Reverb, Cabinet.
-- **Pedalboard 9 slot**. Tap pedal kecil untuk memilih, tahan untuk bypass.
+- **Pedalboard 9 slot**. Geser pedal utama kiri/kanan untuk ganti pedal;
+  tap mini pedal untuk memilih, tahan mini untuk bypass.
 - **Tampilan pedal fisik** top-down: chassis logam, 4 knob, LED, footswitch,
   jack IN/OUT, sekrup, dan serigraphy.
 - **10 preset pabrik** + simpan / hapus preset sendiri.
@@ -38,6 +39,14 @@ berjalan di perangkat (offline, tanpa internet).
   <img src="docs/img/pedal-dist.png" width="250" alt="Pedal distorsi">
 </p>
 
+## Kontrol
+
+- **Geser pedal utama ke kiri/kanan** → pedal sebelumnya / berikutnya.
+- **Tap mini pedal** → pilih slot.
+- **Tahan mini pedal** → bypass slot.
+- **Tap footswitch** → bypass pedal yang sedang dipilih.
+- **Putar knob** → ubah parameter; **tahan knob** → reset ke default.
+
 ## Koneksi audio (jack headset HP)
 
 Aplikasi memakai jalur audio headset HP seperti biasa:
@@ -45,7 +54,8 @@ Aplikasi memakai jalur audio headset HP seperti biasa:
 - **Mikrofon headset** → input audio.
 - **Earphone headset** → output audio.
 
-Gunakan headset **4-pole** (standar CTIA/AHJ):
+Gunakan headset **4-pole / 4 kontak** (jack 3.5 mm TRRS, standar CTIA/AHJ).
+Empat kontak itu: 2 kontak audio (L/R), 1 kontak mikrofon, 1 kontak ground.
 
 | Bagian jack | Fungsi |
 |---|---|
@@ -53,6 +63,9 @@ Gunakan headset **4-pole** (standar CTIA/AHJ):
 | Ring 1 | Earphone kanan |
 | Ring 2 | Mikrofon |
 | Sleeve | Ground |
+
+Headphone 3-pole (TRS) hanya punya output; aplikasi akan memperingatkan dan
+input jatuh ke mic bawaan.
 
 1. Colok headset ke jack headset HP.
 2. Buka ALTOMAX, tekan **HUBUNGKAN**.
@@ -154,7 +167,7 @@ input gain → hum notch (5 harmonisa) → HPF 70 Hz → noise gate → compress
 ./gradlew :app:testDebugUnitTest
 ```
 
-22 tes berjalan di JVM:
+23 tes berjalan di JVM:
 
 - Notch 50 Hz menolak hum >35 dB dan tetap melewatkan gitar.
 - Hum filter menekan 50 Hz >40 dB.

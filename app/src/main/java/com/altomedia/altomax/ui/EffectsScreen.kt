@@ -143,6 +143,17 @@ class EffectsScreen(context: Context) : LinearLayout(context) {
         pedal.onToggle = {
             AppState.toggleSlot(AppState.selectedSlot)
         }
+        pedal.onSwipe = { dir ->
+            val next = (AppState.selectedSlot + dir).coerceIn(0, ChainLayout.COUNT - 1)
+            if (next != AppState.selectedSlot) {
+                pedal.animate().cancel()
+                pedal.alpha = 0.45f
+                pedal.translationX = dpf(if (dir > 0) 22f else -22f)
+                pedal.animate().alpha(1f).translationX(0f).setDuration(150).start()
+                AppState.selectSlot(next)
+                scrollToMini(next)
+            }
+        }
 
         overlay = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -154,7 +165,7 @@ class EffectsScreen(context: Context) : LinearLayout(context) {
         overlay.addView(textView(context, "AUDIO BELUM AKTIF", 13.5f, Palette.TEXT, context.condensedBold(), 0.12f, Gravity.CENTER))
         val hint = textView(
             context,
-            "Colok headset ke jack headset HP.\nInput dari mikrofon headset, output ke earphone.",
+            "Colok headset 4-pole ke jack headset HP.\nInput dari mikrofon headset, output ke earphone.",
             9f, Palette.MUTED, context.regular(), 0f, Gravity.CENTER
         ).apply {
             setLineSpacing(dp(3f).toFloat(), 1f)
@@ -242,7 +253,7 @@ class EffectsScreen(context: Context) : LinearLayout(context) {
         addView(stripScroll, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(106f)))
 
         val hintBar = textView(
-            context, "TAP PEDAL UNTUK PILIH  •  TAHAN UNTUK BYPASS", 6.4f, 0xFF5E646E.toInt(),
+            context, "GESER PEDAL KIRI/KANAN  •  TAP MINI PILIH  •  TAHAN BYPASS", 6.4f, 0xFF5E646E.toInt(),
             context.medium(), 0.14f, Gravity.CENTER
         )
         addView(hintBar, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(16f)))

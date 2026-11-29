@@ -313,8 +313,8 @@ class Saturator {
     var mode = Mode.SOFT
     var bias = 0.25f
 
-    private val up = Fir(33, 0.125f, gain = 4f)
-    private val down = Fir(33, 0.125f, gain = 1f)
+    private val up = Fir(49, 0.11f, gain = 4f)
+    private val down = Fir(49, 0.11f, gain = 1f)
 
     private fun shape(x: Float): Float = when (mode) {
         Mode.SOFT -> {

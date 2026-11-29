@@ -33,6 +33,7 @@ class EffectChain(private val fs: Float) {
     private val hpf2R = Biquad()
 
     private val inputS = Smoothed(1f, 0.004f)
+    private val trimS = Smoothed(1f, 0.004f)
     private val masterS = Smoothed(0.7f, 0.003f)
     private var lastHpOn: Boolean? = null
     private val lastTypes = arrayOfNulls<EffectType>(16)
@@ -70,7 +71,7 @@ class EffectChain(private val fs: Float) {
         eq.reset(); delay.reset(); reverb.reset(); cab.reset()
         hum.reset(); limiter.reset()
         inputMeter.reset(); outputMeter.reset()
-        inputS.snap(1f); masterS.snap(0.7f)
+        inputS.snap(1f); trimS.snap(1f); masterS.snap(0.7f)
         lastTypes.fill(null)
     }
 
@@ -188,8 +189,9 @@ class EffectChain(private val fs: Float) {
             }
         }
 
+        val targetTrim = dbToGain(cfg.presetTrimDb)
         for (i in 0 until frames) {
-            val g = masterS.next(cfg.masterVolume)
+            val g = trimS.next(targetTrim) * masterS.next(cfg.masterVolume)
             left[i] *= g
             right[i] *= g
         }

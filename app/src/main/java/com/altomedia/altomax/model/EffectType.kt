@@ -56,7 +56,7 @@ enum class EffectType(
     GATE(
         "gate", "GATE", "NOISE GATE", "NG-9", 0xFF2E3A46.toInt(),
         listOf(
-            ParamDef("THRESH", -80f, -20f, -55f, "dB"),
+            ParamDef("THRESH", -80f, -20f, -50f, "dB"),
             ParamDef("DECAY", 20f, 1200f, 180f, "ms", log = true),
             ParamDef("HOLD", 0f, 250f, 40f, "ms"),
             ParamDef("RANGE", -80f, 0f, -60f, "dB"),

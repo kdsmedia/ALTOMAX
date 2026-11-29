@@ -107,17 +107,17 @@ class SettingsScreen(context: Context) : LinearLayout(context) {
         content.addView(context.sectionTitle("ROUTING & LATENCY"))
         val routing = context.card(14f)
         routing.addView(miniLabel("SUMBER INPUT"))
-        inputSeg = Segmented(context, listOf("HEADSET", "MIC HP"), if (AppState.inputSource == 2) 1 else 0) { i ->
+        inputSeg = Segmented(context, listOf("AUTO", "HEADSET", "MIC HP"), AppState.inputSource) { i ->
             if (!suppress) {
-                AppState.updateAudioSettings(inputSource = if (i == 0) 1 else 2)
+                AppState.updateAudioSettings(inputSource = i)
                 onAudioRestart?.invoke()
             }
         }
         routing.addView(inputSeg, matchWrap(6f))
         routing.addView(miniLabel("OUTPUT"))
-        outputSeg = Segmented(context, listOf("HEADSET", "SPEAKER"), if (AppState.outputRoute == 2) 1 else 0) { i ->
+        outputSeg = Segmented(context, listOf("AUTO", "HEADSET", "SPEAKER"), AppState.outputRoute) { i ->
             if (!suppress) {
-                AppState.updateAudioSettings(outputRoute = if (i == 0) 1 else 2)
+                AppState.updateAudioSettings(outputRoute = i)
                 onAudioRestart?.invoke()
             }
         }
@@ -271,8 +271,8 @@ class SettingsScreen(context: Context) : LinearLayout(context) {
 
     fun refresh() {
         suppress = true
-        inputSeg.select(if (AppState.inputSource == 2) 1 else 0)
-        outputSeg.select(if (AppState.outputRoute == 2) 1 else 0)
+        inputSeg.select(AppState.inputSource)
+        outputSeg.select(AppState.outputRoute)
         rateSeg.select(if (AppState.sampleRate == 44100) 0 else 1)
         bufferSeg.select(AppState.bufferMode)
         humSeg.select(AppState.humMode)

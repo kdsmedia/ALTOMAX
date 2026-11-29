@@ -87,9 +87,9 @@ class DriveEffect(private val fs: Float, private val type: EffectType) {
         fourth: Float,
     ) {
         val maxGainDb = when (type) {
-            EffectType.DIST -> 46f
-            EffectType.FUZZ -> 58f
-            else -> 34f
+            EffectType.DIST -> 40f
+            EffectType.FUZZ -> 50f
+            else -> 30f
         }
         val toneLo = if (type == EffectType.FUZZ) 800f else if (type == EffectType.DIST) 1200f else 900f
         val toneHi = if (type == EffectType.FUZZ) 5600f else if (type == EffectType.DIST) 7000f else 8200f
@@ -120,9 +120,9 @@ class DriveEffect(private val fs: Float, private val type: EffectType) {
         satL.bias = satBias
         satR.bias = satBias
 
-        val targetLevel = level * 1.5f
+        val targetLevel = level * 1.15f
         val fuzzGate = type == EffectType.FUZZ
-        val gateThreshold = if (fuzzGate) dbToGain(-60f + fourth * 30f) else 0f
+        val gateThreshold = if (fuzzGate) dbToGain(-70f + fourth * 20f) else 0f
         val gateCoef = 1f - exp(-1f / (fs * 0.06f))
 
         for (i in 0 until frames) {

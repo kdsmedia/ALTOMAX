@@ -13,7 +13,7 @@ export JAVA_HOME=/path/to/jdk-21
 - Release signing reads `keystore.properties` + `keystore/ALTOMEDIA.jks`.
   Both are gitignored on purpose (public repo). Use `keystore.properties.example`.
 - Unit tests include Robolectric native-graphics screenshots in `app/build/screens`.
-- `DemoRenderTest` writes `app/build/dsp-demo.wav` (5 presets, 31 s).
+- `DemoRenderTest` writes `app/build/dsp-demo.wav` (10 presets).
 
 ## Architecture
 
@@ -38,6 +38,15 @@ export JAVA_HOME=/path/to/jdk-21
   from the intercept is handled by `KnobView` so long-press reset does not fire.
 - Audio routing is for a 4-pole (TRRS) headset: `TYPE_WIRED_HEADSET` = mic +
   stereo output; `TYPE_WIRED_HEADPHONES` = 3-pole output only and is warned about.
+  Input/output default to AUTO (headset first, built-in fallback); the old
+  HEADSET/HEADSET default is migrated once via `route_auto_v2`.
+- Preset loudness is normalised with `Preset.trimDb` -> `AppState.presetTrimDb`
+  -> `ChainConfig.presetTrimDb`, applied after cab and before master. Keep the
+  factory trims balanced; do not replace them with a global boost.
+- `NoiseGate` detects on a 120 Hz high-passed copy, so 50/100 Hz hum cannot open
+  it. Preset THRESH is -46..-50 dB; hum notches are 10 harmonics at Q=16.
+- `DriveEffect` uses 4x oversampling (49-tap FIR), reduced max gain and a gentler
+  output level. Raise these only if you verify headroom on the demo render.
 - Local `dp()` helpers in custom views return `Float`; use `.toInt()` for
   `LayoutParams` / `MeasureSpec`.
 - Do not commit `keystore.properties`, `keystore/`, `*.jks`, or `local.properties`.

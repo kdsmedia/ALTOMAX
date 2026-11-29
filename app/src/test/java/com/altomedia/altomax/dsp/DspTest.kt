@@ -206,7 +206,7 @@ class DspTest {
             val chain = EffectChain(fs)
             val cfg = ChainConfig(
                 preset.slots.map { SlotConfig(it.type, it.enabled, it.params.copyOf()) },
-                0.7f, 6f, ChainConfig.HUM_50, 1f, true, true, true
+                0.7f, 6f, ChainConfig.HUM_50, 1f, true, true, true, preset.trimDb
             )
             val l = riff.copyOf()
             val r = riff.copyOf()
@@ -293,6 +293,74 @@ class DspTest {
         }
         assertEquals("no NaN blocks", 0, bad)
         assertTrue("chain bounded, peak=$peak", peak <= 0.99f)
+    }
+
+    private fun render(cfg: ChainConfig, input: FloatArray): FloatArray {
+        val chain = EffectChain(fs)
+        val out = input.copyOf()
+        val right = input.copyOf()
+        var pos = 0
+        while (pos < out.size) {
+            val n = minOf(128, out.size - pos)
+            val bl = out.copyOfRange(pos, pos + n)
+            val br = right.copyOfRange(pos, pos + n)
+            chain.process(bl, br, n, cfg)
+            System.arraycopy(bl, 0, out, pos, n)
+            System.arraycopy(br, 0, right, pos, n)
+            pos += n
+        }
+        return out
+    }
+
+    @Test
+    fun factoryPresetLoudnessIsConsistent() {
+        val riff = guitarRiff(fs, 4f)
+        val levels = LinkedHashMap<String, Double>()
+        for (preset in FactoryPresets.all) {
+            val cfg = ChainConfig(
+                preset.slots.map { SlotConfig(it.type, it.enabled, it.params.copyOf()) },
+                0.7f, 6f, ChainConfig.HUM_50, 1f, true, true, true, preset.trimDb
+            )
+            val out = render(cfg, riff)
+            levels[preset.name] = rms(out, (0.4f * fs).toInt(), out.size)
+        }
+        val min = levels.values.min()
+        val max = levels.values.max()
+        assertTrue("preset loudness spread too wide: $levels", max / min < 1.6)
+    }
+
+    @Test
+    fun humFilterRejectsFirstHarmonics() {
+        val n = (2f * fs).toInt()
+        val hum = FloatArray(n) {
+            (0.05f * sin(2.0 * PI * 50.0 * it / fs) +
+                0.05f * sin(2.0 * PI * 100.0 * it / fs) +
+                0.05f * sin(2.0 * PI * 150.0 * it / fs) +
+                0.05f * sin(2.0 * PI * 250.0 * it / fs)).toFloat()
+        }
+        val right = hum.copyOf()
+        HumFilter(fs).process(hum, right, n, ChainConfig.HUM_50, 1f)
+        val level = rms(hum, (0.5f * fs).toInt(), n)
+        assertTrue("hum harmonics must be >30 dB down, rms=$level", level < 0.002)
+    }
+
+    @Test
+    fun humFilterAndGateSilenceMainsHum() {
+        val n = (2f * fs).toInt()
+        val rnd = Random(5)
+        val hum = FloatArray(n) {
+            (0.03f * sin(2.0 * PI * 50.0 * it / fs) +
+                0.012f * sin(2.0 * PI * 100.0 * it / fs) +
+                0.006f * sin(2.0 * PI * 150.0 * it / fs) +
+                (rnd.nextFloat() - 0.5f) * 0.002f).toFloat()
+        }
+        val right = hum.copyOf()
+        HumFilter(fs).process(hum, right, n, ChainConfig.HUM_50, 1f)
+        val gate = NoiseGate(fs)
+        gate.process(hum, right, n, -48f, 180f, 40f, -60f)
+        val level = rms(hum, (1f * fs).toInt(), n)
+        assertTrue("gate must silence hum, rms=$level", level < 1e-4)
+        assertTrue("gate must be closed", !gate.isOpen)
     }
 
     companion object {

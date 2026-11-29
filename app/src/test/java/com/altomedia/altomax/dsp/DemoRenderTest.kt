@@ -20,7 +20,7 @@ class DemoRenderTest {
 
     @Test
     fun renderFactoryPresetDemo() {
-        val presets = listOf("factory-clean", "factory-blues", "factory-crunch", "factory-metal", "factory-ambient")
+        val presets = FactoryPresets.all.map { it.id }
         val chunks = ArrayList<FloatArray>()
         val levels = LinkedHashMap<String, Pair<Double, Float>>()
 
@@ -28,7 +28,7 @@ class DemoRenderTest {
             val preset = FactoryPresets.all.first { it.id == id }
             val cfg = ChainConfig(
                 preset.slots.map { SlotConfig(it.type, it.enabled, it.params.copyOf()) },
-                0.75f, 6f, ChainConfig.HUM_50, 1f, true, true, true
+                0.75f, 6f, ChainConfig.HUM_50, 1f, true, true, true, preset.trimDb
             )
             val chain = EffectChain(fs.toFloat())
             val input = DspTest.guitarRiff(fs.toFloat(), 6f)

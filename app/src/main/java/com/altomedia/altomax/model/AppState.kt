@@ -15,6 +15,7 @@ import org.json.JSONObject
 object AppState {
     private const val PREFS = "altomax_state"
     private const val KEY = "state_v1"
+    private const val KEY_ROUTE_MIGRATED = "route_auto_v2"
 
     private lateinit var prefs: SharedPreferences
     private lateinit var store: PresetStore
@@ -27,17 +28,18 @@ object AppState {
         private set
 
     var masterVolume = 0.7f
-    var inputGainDb = 12f
+    var inputGainDb = 6f
     var humMode = ChainConfig.HUM_50
     var humDepth = 1f
     var highPassOn = true
     var limiterOn = true
     var gateMasterOn = true
+    var presetTrimDb = 0f
 
     var sampleRate = 48000
     var bufferMode = 0
-    var inputSource = 1
-    var outputRoute = 1
+    var inputSource = 0
+    var outputRoute = 0
 
     var selectedSlot = 1
     var currentPresetId = "factory-clean"
@@ -76,6 +78,7 @@ object AppState {
         highPassOn = highPassOn,
         limiterOn = limiterOn,
         gateMasterOn = gateMasterOn,
+        presetTrimDb = presetTrimDb,
     )
 
     fun commit() {
@@ -148,6 +151,7 @@ object AppState {
         for (slot in preset.slots) {
             slots.add(SlotConfig(slot.type, slot.enabled, slot.params.copyOf()))
         }
+        presetTrimDb = preset.trimDb
         currentPresetId = preset.id
         currentPresetName = preset.name
         commit()
@@ -161,6 +165,7 @@ object AppState {
             description = description.trim(),
             slots = slots.map { SlotConfig(it.type, it.enabled, it.params.copyOf()) },
             factory = false,
+            trimDb = presetTrimDb,
         )
         presets = store.add(preset)
         currentPresetId = preset.id
@@ -248,6 +253,7 @@ object AppState {
         o.put("hp", highPassOn)
         o.put("lim", limiterOn)
         o.put("gate", gateMasterOn)
+        o.put("trim", presetTrimDb.toDouble())
         o.put("sr", sampleRate)
         o.put("buf", bufferMode)
         o.put("in", inputSource)
@@ -267,7 +273,7 @@ object AppState {
                 slots.clear()
                 slots.addAll(loaded)
                 masterVolume = o.optDouble("master", 0.7).toFloat().coerceIn(0f, 1f)
-                inputGainDb = o.optDouble("inGain", 12.0).toFloat().coerceIn(0f, 36f)
+                inputGainDb = o.optDouble("inGain", 6.0).toFloat().coerceIn(0f, 36f)
                 humMode = o.optInt("hum", ChainConfig.HUM_50).coerceIn(0, 3)
                 humDepth = o.optDouble("humDepth", 1.0).toFloat().coerceIn(0f, 1f)
                 highPassOn = o.optBoolean("hp", true)
@@ -275,11 +281,24 @@ object AppState {
                 gateMasterOn = o.optBoolean("gate", true)
                 sampleRate = if (o.optInt("sr", 48000) == 44100) 44100 else 48000
                 bufferMode = o.optInt("buf", 0).coerceIn(0, 2)
-                inputSource = o.optInt("in", 1).coerceIn(0, 2)
-                outputRoute = o.optInt("out", 1).coerceIn(0, 2)
+                inputSource = o.optInt("in", 0).coerceIn(0, 2)
+                outputRoute = o.optInt("out", 0).coerceIn(0, 2)
                 selectedSlot = o.optInt("sel", 1).coerceIn(0, ChainLayout.COUNT - 1)
                 currentPresetId = o.optString("presetId", "factory-clean")
                 currentPresetName = o.optString("presetName", "CLEAN ROOM")
+                presetTrimDb = if (o.has("trim")) {
+                    o.optDouble("trim", 0.0).toFloat().coerceIn(-24f, 24f)
+                } else {
+                    FactoryPresets.all.firstOrNull { it.id == currentPresetId }?.trimDb ?: 0f
+                }
+                // Migrate the old fixed HEADSET/HEADSET default to automatic routing once.
+                if (!prefs.getBoolean(KEY_ROUTE_MIGRATED, false)) {
+                    if (inputSource == 1 && outputRoute == 1) {
+                        inputSource = 0
+                        outputRoute = 0
+                    }
+                    prefs.edit().putBoolean(KEY_ROUTE_MIGRATED, true).apply()
+                }
                 true
             }.getOrDefault(false)
             if (ok && slots.size == ChainLayout.COUNT) return
@@ -288,6 +307,7 @@ object AppState {
         slots.addAll(FactoryPresets.all.first().slots.map { SlotConfig(it.type, it.enabled, it.params.copyOf()) })
         currentPresetId = FactoryPresets.all.first().id
         currentPresetName = FactoryPresets.all.first().name
+        presetTrimDb = FactoryPresets.all.first().trimDb
     }
 
     fun stateJson(): JSONObject = JSONObject().apply {
@@ -299,6 +319,7 @@ object AppState {
         put("hp", highPassOn)
         put("lim", limiterOn)
         put("gate", gateMasterOn)
+        put("trim", presetTrimDb.toDouble())
         put("sr", sampleRate)
         put("buf", bufferMode)
         put("in", inputSource)
@@ -312,7 +333,7 @@ object AppState {
         slots.clear()
         slots.addAll(SlotJson.decodeSlots(o.optJSONArray("slots")))
         masterVolume = o.optDouble("master", 0.7).toFloat().coerceIn(0f, 1f)
-        inputGainDb = o.optDouble("inGain", 12.0).toFloat().coerceIn(0f, 36f)
+        inputGainDb = o.optDouble("inGain", 6.0).toFloat().coerceIn(0f, 36f)
         humMode = o.optInt("hum", ChainConfig.HUM_50).coerceIn(0, 3)
         humDepth = o.optDouble("humDepth", 1.0).toFloat().coerceIn(0f, 1f)
         highPassOn = o.optBoolean("hp", true)
@@ -320,11 +341,16 @@ object AppState {
         gateMasterOn = o.optBoolean("gate", true)
         sampleRate = if (o.optInt("sr", 48000) == 44100) 44100 else 48000
         bufferMode = o.optInt("buf", 0).coerceIn(0, 2)
-        inputSource = o.optInt("in", 1).coerceIn(0, 2)
-        outputRoute = o.optInt("out", 1).coerceIn(0, 2)
+        inputSource = o.optInt("in", 0).coerceIn(0, 2)
+        outputRoute = o.optInt("out", 0).coerceIn(0, 2)
         selectedSlot = o.optInt("sel", 1).coerceIn(0, ChainLayout.COUNT - 1)
         currentPresetId = o.optString("presetId", "factory-clean")
         currentPresetName = o.optString("presetName", "CLEAN ROOM")
+        presetTrimDb = if (o.has("trim")) {
+            o.optDouble("trim", 0.0).toFloat().coerceIn(-24f, 24f)
+        } else {
+            FactoryPresets.all.firstOrNull { it.id == currentPresetId }?.trimDb ?: 0f
+        }
         commit()
     }
 

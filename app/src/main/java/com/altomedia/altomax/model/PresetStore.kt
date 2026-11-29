@@ -50,6 +50,7 @@ object SlotJson {
         put("name", preset.name)
         put("tag", preset.tag)
         put("desc", preset.description)
+        put("trim", preset.trimDb.toDouble())
         put("slots", encodeSlots(preset.slots))
     }
 
@@ -60,6 +61,7 @@ object SlotJson {
         description = o.optString("desc", ""),
         slots = decodeSlots(o.optJSONArray("slots")),
         factory = false,
+        trimDb = o.optDouble("trim", 0.0).toFloat().coerceIn(-24f, 24f),
     )
 }
 

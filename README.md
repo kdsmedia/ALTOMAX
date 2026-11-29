@@ -25,10 +25,14 @@ berjalan di perangkat (offline, tanpa internet).
 - **Tampilan pedal fisik** top-down: chassis logam, 4 knob, LED, footswitch,
   jack IN/OUT, sekrup, dan serigraphy.
 - **10 preset pabrik** + simpan / hapus preset sendiri.
-- **Noise gate wajib** (master switch) di semua preset.
-- **Hum / ground-loop filter**: notch 50 Hz atau 60 Hz + 5 harmonisa, mode AUTO.
+- **Noise gate wajib** (master switch) di semua preset; detektor gate memakai
+  high-pass 120 Hz supaya hum 50/100 Hz tidak membuka gate.
+- **Hum / ground-loop filter**: notch 50 Hz atau 60 Hz + 10 harmonisa, mode AUTO.
 - **Rumble filter** 70 Hz, **output limiter**, dan **input gain** 0–36 dB.
 - **Output volume** di header dan di Seting.
+- **Level preset konsisten**: setiap preset punya trim output internal, jadi
+  CLEAN ROOM, SURF ROCK, ACOUSTIC, FUNK WAH, dan preset lain tidak saling
+  berbeda jauh volumenya.
 - **Tombol HUBUNGKAN**: mendeteksi headset, memilih device input dan output
   secara eksplisit, serta menampilkan status real-time.
 - **Navigasi bawah**: EFEK / PRESET / SETING.
@@ -53,6 +57,10 @@ Aplikasi memakai jalur audio headset HP seperti biasa:
 
 - **Mikrofon headset** → input audio.
 - **Earphone headset** → output audio.
+
+Sumber input dan output default **AUTO**: headset 4-pole dipilih otomatis saat
+terpasang; jika tidak ada headset, aplikasi memakai mic/speaker HP. Perubahan
+colokan dideteksi langsung dan audio di-restart ke device yang baru.
 
 Gunakan headset **4-pole / 4 kontak** (jack 3.5 mm TRRS, standar CTIA/AHJ).
 Empat kontak itu: 2 kontak audio (L/R), 1 kontak mikrofon, 1 kontak ground.
@@ -84,7 +92,8 @@ Jika status masih merah:
 
 ## Menghilangkan noise dan dengung
 
-- Gate aktif secara default di setiap preset. Setel **THRESH** sampai noise
+- Gate aktif secara default di setiap preset. Detektornya high-pass 120 Hz,
+  jadi hum 50/100 Hz tidak membuka gate. Setel **THRESH** sampai noise
   hilang saat gitar tidak dipetik, lalu naikkan sedikit agar sustain tidak terpotong.
 - **Hum filter** default 50 Hz (listrik Indonesia). Mode **AUTO** mendeteksi
   50/60 Hz sendiri. Kedalaman notch bisa diatur.
@@ -143,9 +152,9 @@ tersebut, gunakan `assembleDebug` atau buat keystore sendiri.
 Urutan sinyal:
 
 ```
-input gain → hum notch (5 harmonisa) → HPF 70 Hz → noise gate → compressor
+input gain → hum notch (10 harmonisa) → HPF 70 Hz → noise gate → compressor
 → auto-wah → overdrive/distortion/fuzz (4x oversampled) → chorus/flanger/phaser/tremolo
-→ EQ 3-band → delay → reverb → cabinet → master volume → limiter
+→ EQ 3-band → delay → reverb → cabinet → preset trim → master volume → limiter
 ```
 
 - Parameter disimpan ternormalisasi 0..1, sehingga preset tetap valid walau
@@ -153,8 +162,9 @@ input gain → hum notch (5 harmonisa) → HPF 70 Hz → noise gate → compress
 - Drive/dist/fuzz memakai saturator 4x oversampling dengan filter anti-imaging.
 - Delay memakai interpolasi fractional; indeks dihitung dengan `floor()` agar
   aman untuk delay panjang (bug presisi float sudah diperbaiki).
-- Gate memakai hysteresis, hold, attack 0.6 ms, dan release yang bisa diatur.
-- Hum filter memakai biquad notch Q=18 pada fundamental + 5 harmonisa.
+- Gate memakai detektor high-pass 120 Hz, hysteresis, hold, attack 0.6 ms,
+  dan release yang bisa diatur.
+- Hum filter memakai biquad notch Q=16 pada fundamental + 10 harmonisa.
 - Limiter memakai soft-clip ceiling 0.985 dan release 140 ms.
 - Audio engine: `AudioRecord` mono (float atau PCM16) → DSP per blok →
   `AudioTrack` stereo, dengan `preferredDevice` eksplisit untuk input dan output.
@@ -167,7 +177,7 @@ input gain → hum notch (5 harmonisa) → HPF 70 Hz → noise gate → compress
 ./gradlew :app:testDebugUnitTest
 ```
 
-23 tes berjalan di JVM:
+26 tes berjalan di JVM:
 
 - Notch 50 Hz menolak hum >35 dB dan tetap melewatkan gitar.
 - Hum filter menekan 50 Hz >40 dB.
@@ -175,8 +185,10 @@ input gain → hum notch (5 harmonisa) → HPF 70 Hz → noise gate → compress
 - Compressor menurunkan dinamika; limiter tidak melewati ceiling.
 - Delay berbunyi tepat pada waktu yang dipilih; reverb punya ekor yang meluruh.
 - Setiap tipe efek dan setiap preset pabrik: finite, bounded, dan audible.
+- Level 10 preset pabrik berada dalam rentang <1,6x (gain staging konsisten).
+- Hum 50/100/150/250 Hz diredam; hum + noise ditutup gate hingga < -80 dBFS.
 - Preset JSON round-trip; data rusak jatuh ke default dengan aman.
-- Demo render 5 preset (31 detik) ditulis sebagai WAV untuk didengarkan.
+- Demo render 10 preset pabrik ditulis sebagai WAV untuk didengarkan.
 - Screenshot Robolectric (native graphics) untuk verifikasi tampilan.
 
 ## Struktur proyek

@@ -26,11 +26,20 @@ class NoiseGate(private val fs: Float) {
     private val envAttack = coef(0.5f, fs)
     private val envRelease = coef(80f, fs)
     private val openCoef = coef(0.6f, fs)
+    private val detL = Biquad()
+    private val detR = Biquad()
+
+    init {
+        detL.highpass(fs, 120f, 0.707f)
+        detR.highpass(fs, 120f, 0.707f)
+    }
 
     fun reset() {
         env = 0f
         gain = 0f
         holdCounter = 0
+        detL.reset()
+        detR.reset()
         isOpen = false
     }
 
@@ -50,7 +59,10 @@ class NoiseGate(private val fs: Float) {
         val closeCoef = coef(decayMs.coerceIn(10f, 2000f), fs)
 
         for (i in 0 until frames) {
-            val x = max(abs(left[i]), abs(right[i]))
+            // Detect on a high-passed copy: 50/100 Hz hum must not open the gate.
+            val dl = detL.process(left[i])
+            val dr = detR.process(right[i])
+            val x = max(abs(dl), abs(dr))
             env += (if (x > env) envAttack else envRelease) * (x - env)
 
             if (env > threshold) {
@@ -150,8 +162,8 @@ class HumFilter(private val fs: Float) {
         for (h in 1..HARMONICS) {
             val f = hz * h
             if (f > fs * 0.4f) break
-            notchesL[h - 1].notch(fs, f.toFloat(), 18f)
-            notchesR[h - 1].notch(fs, f.toFloat(), 18f)
+            notchesL[h - 1].notch(fs, f.toFloat(), 16f)
+            notchesR[h - 1].notch(fs, f.toFloat(), 16f)
         }
     }
 
@@ -224,7 +236,7 @@ class HumFilter(private val fs: Float) {
     }
 
     companion object {
-        private const val HARMONICS = 5
+        private const val HARMONICS = 10
     }
 }
 

@@ -22,6 +22,7 @@ class ChainConfig(
     val highPassOn: Boolean,
     val limiterOn: Boolean,
     val gateMasterOn: Boolean,
+    val presetTrimDb: Float = 0f,
 ) {
     companion object {
         const val HUM_OFF = 0
@@ -35,12 +36,13 @@ class ChainConfig(
                 SlotConfig(type, type == EffectType.GATE, type.defaultParams)
             },
             masterVolume = 0.7f,
-            inputGainDb = 12f,
+            inputGainDb = 6f,
             humMode = HUM_50,
             humDepth = 1f,
             highPassOn = true,
             limiterOn = true,
             gateMasterOn = true,
+            presetTrimDb = 0f,
         )
     }
 }

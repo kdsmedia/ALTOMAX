@@ -84,7 +84,7 @@ class EffectChain(private val fs: Float) {
             right[i] *= g
         }
 
-        hum.process(left, right, frames, cfg.humMode, cfg.humDepth)
+        hum.process(left, right, frames, cfg.humMode, cfg.humDepth, mono = true)
 
         if (cfg.highPassOn != lastHpOn) setHp(cfg.highPassOn)
         if (cfg.highPassOn) {

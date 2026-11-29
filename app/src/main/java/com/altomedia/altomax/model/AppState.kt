@@ -16,6 +16,8 @@ object AppState {
     private const val PREFS = "altomax_state"
     private const val KEY = "state_v1"
     private const val KEY_ROUTE_MIGRATED = "route_auto_v2"
+    private const val KEY_GAIN_MIGRATED = "gain_v2"
+    private const val KEY_TRIM_MIGRATED = "trim_v2"
 
     private lateinit var prefs: SharedPreferences
     private lateinit var store: PresetStore
@@ -27,8 +29,8 @@ object AppState {
     var presets: List<Preset> = emptyList()
         private set
 
-    var masterVolume = 0.7f
-    var inputGainDb = 6f
+    var masterVolume = 0.85f
+    var inputGainDb = 10f
     var humMode = ChainConfig.HUM_50
     var humDepth = 1f
     var highPassOn = true
@@ -272,8 +274,13 @@ object AppState {
                 val loaded = SlotJson.decodeSlots(o.optJSONArray("slots"))
                 slots.clear()
                 slots.addAll(loaded)
-                masterVolume = o.optDouble("master", 0.7).toFloat().coerceIn(0f, 1f)
-                inputGainDb = o.optDouble("inGain", 6.0).toFloat().coerceIn(0f, 36f)
+                masterVolume = o.optDouble("master", 0.85).toFloat().coerceIn(0f, 1f)
+                inputGainDb = o.optDouble("inGain", 10.0).toFloat().coerceIn(0f, 36f)
+                if (!prefs.getBoolean(KEY_GAIN_MIGRATED, false)) {
+                    if (inputGainDb <= 6f) inputGainDb = 10f
+                    if (masterVolume <= 0.71f) masterVolume = 0.85f
+                    prefs.edit().putBoolean(KEY_GAIN_MIGRATED, true).apply()
+                }
                 humMode = o.optInt("hum", ChainConfig.HUM_50).coerceIn(0, 3)
                 humDepth = o.optDouble("humDepth", 1.0).toFloat().coerceIn(0f, 1f)
                 highPassOn = o.optBoolean("hp", true)
@@ -290,6 +297,16 @@ object AppState {
                     o.optDouble("trim", 0.0).toFloat().coerceIn(-24f, 24f)
                 } else {
                     FactoryPresets.all.firstOrNull { it.id == currentPresetId }?.trimDb ?: 0f
+                }
+                if (!prefs.getBoolean(KEY_TRIM_MIGRATED, false)) {
+                    val factory = FactoryPresets.all.firstOrNull { it.id == currentPresetId }
+                    if (factory != null) {
+                        presetTrimDb = factory.trimDb
+                    } else if (presetTrimDb == 0f) {
+                        val hasDrive = slots.any { it.enabled && it.type in EffectType.driveTypes }
+                        presetTrimDb = if (hasDrive) 0f else 8f
+                    }
+                    prefs.edit().putBoolean(KEY_TRIM_MIGRATED, true).apply()
                 }
                 // Migrate the old fixed HEADSET/HEADSET default to automatic routing once.
                 if (!prefs.getBoolean(KEY_ROUTE_MIGRATED, false)) {
@@ -332,8 +349,8 @@ object AppState {
     fun stateFromJson(o: JSONObject) {
         slots.clear()
         slots.addAll(SlotJson.decodeSlots(o.optJSONArray("slots")))
-        masterVolume = o.optDouble("master", 0.7).toFloat().coerceIn(0f, 1f)
-        inputGainDb = o.optDouble("inGain", 6.0).toFloat().coerceIn(0f, 36f)
+        masterVolume = o.optDouble("master", 0.85).toFloat().coerceIn(0f, 1f)
+        inputGainDb = o.optDouble("inGain", 10.0).toFloat().coerceIn(0f, 36f)
         humMode = o.optInt("hum", ChainConfig.HUM_50).coerceIn(0, 3)
         humDepth = o.optDouble("humDepth", 1.0).toFloat().coerceIn(0f, 1f)
         highPassOn = o.optBoolean("hp", true)

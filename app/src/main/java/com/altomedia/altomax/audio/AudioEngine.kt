@@ -116,9 +116,9 @@ object AudioEngine {
         audioManager = am
         sampleRate = if (AppState.sampleRate == 44100) 44100 else 48000
         frames = when (AppState.bufferMode) {
-            1 -> 96
-            2 -> 256
-            else -> 128
+            1 -> 48
+            2 -> 192
+            else -> 64
         }
 
         val inDev = AudioRoute.pickInput(am, AppState.inputSource)
@@ -357,14 +357,24 @@ object AudioEngine {
                     val min = AudioRecord.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, encoding)
                     if (min <= 0) continue
                     val bytesPerSample = if (floatEncoding) 4 else 2
-                    val bufferBytes = max(min * 2, frames * bytesPerSample * 4)
-                    val rec = AudioRecord(source, sampleRate, AudioFormat.CHANNEL_IN_MONO, encoding, bufferBytes)
+                    val bufferBytes = max(min, frames * bytesPerSample * 4)
+                    val builder = AudioRecord.Builder()
+                        .setAudioSource(source)
+                        .setAudioFormat(
+                            AudioFormat.Builder()
+                                .setEncoding(encoding)
+                                .setSampleRate(sampleRate)
+                                .setChannelMask(AudioFormat.CHANNEL_IN_MONO)
+                                .build()
+                        )
+                        .setBufferSizeInBytes(bufferBytes)
+                    val rec = builder.build()
                     if (rec.state != AudioRecord.STATE_INITIALIZED) {
                         rec.release()
                         continue
                     }
                     if (device != null) rec.preferredDevice = device
-                    Log.i(TAG, "record source=$source float=$floatEncoding min=$min dev=${device?.productName}")
+                    Log.i(TAG, "record source=$source float=$floatEncoding min=$min buf=${rec.bufferSizeInFrames} dev=${device?.productName}")
                     return rec
                 } catch (t: Throwable) {
                     Log.w(TAG, "record init failed source=$source float=$floatEncoding: ${t.message}")
@@ -385,7 +395,7 @@ object AudioEngine {
                 val min = AudioTrack.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_OUT_STEREO, encoding)
                 if (min <= 0) continue
                 val bytesPerSample = if (floatEncoding) 4 else 2
-                val bufferBytes = max(min * 2, frames * bytesPerSample * 2 * 2)
+                val bufferBytes = max(min, frames * bytesPerSample * 4)
                 val builder = AudioTrack.Builder()
                     .setAudioAttributes(attrs)
                     .setAudioFormat(
@@ -406,7 +416,11 @@ object AudioEngine {
                     continue
                 }
                 if (device != null) trk.preferredDevice = device
-                Log.i(TAG, "track float=$floatEncoding min=$min dev=${device?.productName}")
+                try {
+                    trk.setBufferSizeInFrames(frames * 4)
+                } catch (_: Throwable) {
+                }
+                Log.i(TAG, "track float=$floatEncoding min=$min buf=${trk.bufferSizeInFrames} dev=${device?.productName}")
                 return trk
             } catch (t: Throwable) {
                 Log.w(TAG, "track init failed float=$floatEncoding: ${t.message}")

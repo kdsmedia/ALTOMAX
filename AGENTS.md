@@ -14,6 +14,9 @@ export JAVA_HOME=/path/to/jdk-21
   Both are gitignored on purpose (public repo). Use `keystore.properties.example`.
 - Unit tests include Robolectric native-graphics screenshots in `app/build/screens`.
 - `DemoRenderTest` writes `app/build/dsp-demo.wav` (10 presets).
+- Low-latency path: block AUTO=64 / LOW=48 / SAFE=192 frames; AudioTrack buffer
+  is set to 4 blocks, AudioRecord uses the device minimum, and the oversampler
+  is 33-tap. Keep the DSP per block under the buffer time or raise buffer mode.
 
 ## Architecture
 

@@ -8,7 +8,8 @@ berjalan di perangkat (offline, tanpa internet).
 - **Versi**: 1.0.0
 - **minSdk**: 24 (Android 7.0) • **targetSdk**: 34
 - **Engine**: Kotlin, DSP float 32-bit, 4x oversampling pada drive/dist/fuzz
-- **Latency**: buffer 96 / 128 / 256 frame @ 44.1 / 48 kHz
+- **Latency**: buffer AUTO 64 / LOW 48 / AMAN 192 frame @ 44.1 / 48 kHz;
+  AudioTrack low-latency dengan buffer 4 blok dan AudioRecord buffer minimum.
 
 <p align="center">
   <img src="docs/img/app-effects.png" width="250" alt="Layar efek">

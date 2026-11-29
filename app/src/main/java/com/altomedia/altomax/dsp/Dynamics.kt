@@ -206,6 +206,7 @@ class HumFilter(private val fs: Float) {
         frames: Int,
         mode: Int,
         depth: Float,
+        mono: Boolean = false,
     ) {
         val effective = when (mode) {
             3 -> {
@@ -225,13 +226,19 @@ class HumFilter(private val fs: Float) {
         val d = depth.coerceIn(0f, 1f)
         for (i in 0 until frames) {
             var l = left[i]
-            var r = right[i]
             for (h in 0 until HARMONICS) {
                 l += (notchesL[h].process(l) - l) * d
-                r += (notchesR[h].process(r) - r) * d
             }
             left[i] = l
-            right[i] = r
+            if (mono) {
+                right[i] = l
+            } else {
+                var r = right[i]
+                for (h in 0 until HARMONICS) {
+                    r += (notchesR[h].process(r) - r) * d
+                }
+                right[i] = r
+            }
         }
     }
 

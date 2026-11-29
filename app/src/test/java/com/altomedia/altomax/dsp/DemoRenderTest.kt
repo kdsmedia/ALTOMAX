@@ -28,7 +28,7 @@ class DemoRenderTest {
             val preset = FactoryPresets.all.first { it.id == id }
             val cfg = ChainConfig(
                 preset.slots.map { SlotConfig(it.type, it.enabled, it.params.copyOf()) },
-                0.75f, 6f, ChainConfig.HUM_50, 1f, true, true, true, preset.trimDb
+                0.85f, 10f, ChainConfig.HUM_50, 1f, true, true, true, preset.trimDb
             )
             val chain = EffectChain(fs.toFloat())
             val input = DspTest.guitarRiff(fs.toFloat(), 6f)

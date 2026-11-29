@@ -100,6 +100,8 @@ object AudioEngine {
 
     fun start(context: Context): Boolean {
         if (running) return true
+        // A dead audio thread leaves record/track allocated; release before reusing.
+        if (record != null || track != null) stop()
         val ctx = context.applicationContext
         appContext = ctx
         error = null
@@ -174,7 +176,7 @@ object AudioEngine {
     }
 
     fun stop() {
-        if (!running && record == null) return
+        if (!running && record == null && track == null) return
         running = false
         stopFlag.set(true)
         try {

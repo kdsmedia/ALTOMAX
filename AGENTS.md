@@ -1,0 +1,41 @@
+# AGENTS.md — ALTOMAX
+
+## Build & test
+
+```bash
+export ANDROID_HOME=/path/to/android-sdk
+export JAVA_HOME=/path/to/jdk-21
+./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
+./gradlew :app:testDebugUnitTest
+```
+
+- Release signing reads `keystore.properties` + `keystore/ALTOMEDIA.jks`.
+  Both are gitignored on purpose (public repo). Use `keystore.properties.example`.
+- Unit tests include Robolectric native-graphics screenshots in `app/build/screens`.
+- `DemoRenderTest` writes `app/build/dsp-demo.wav` (5 presets, 31 s).
+
+## Architecture
+
+- `audio/AudioEngine.kt`: AudioRecord (mono, float/16-bit) → `EffectChain` per
+  block → AudioTrack (stereo). Devices are pinned with `preferredDevice`;
+  `AudioRoute` chooses WIRED_HEADSET / USB / built-in.
+- `audio/AudioRoute.kt`: device detection + `ConnectionMonitor` (AudioDeviceCallback).
+- `dsp/`: pure Kotlin, no Android imports, so it is unit-testable on the JVM.
+  Chain order: input gain → hum notch → HPF → gate → comp → wah → drive →
+  mod → EQ → delay → reverb → cab → master → limiter.
+- `model/AppState.kt`: single source of truth, immutable `ChainConfig` snapshots
+  pushed to the engine. Slot params are normalized 0..1.
+- `ui/`: custom-drawn pedal, knobs, mini pedals, nav, three screens.
+
+## Gotchas
+
+- Custom views reuse `Paint`. Always set `paint.alpha = 255` before assigning a
+  shader, otherwise alpha leaks from earlier shadow/text draws and the pedal
+  renders semi-transparent.
+- Local `dp()` helpers in custom views return `Float`; use `.toInt()` for
+  `LayoutParams` / `MeasureSpec`.
+- Do not commit `keystore.properties`, `keystore/`, `*.jks`, or `local.properties`.
+- The audio loop must stop/unblock `AudioRecord` and `AudioTrack` before joining
+  the thread, otherwise stop() waits for a blocking read.
+- Preset edits call `AppState.markEdited()` so the header changes to `CUSTOM`.

@@ -1,0 +1,2 @@
+-keep class com.altomedia.altomax.audio.** { *; }
+-keep class com.altomedia.altomax.dsp.** { *; }

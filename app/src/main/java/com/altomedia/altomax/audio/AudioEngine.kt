@@ -1,6 +1,9 @@
 package com.altomedia.altomax.audio
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
+import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
@@ -101,6 +104,10 @@ object AudioEngine {
         appContext = ctx
         error = null
         xruns = 0
+        if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            error = "Izin mikrofon belum diberikan. Tekan HUBUNGKAN dan izinkan mikrofon."
+            return false
+        }
         config = AppState.snapshot()
 
         val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -329,6 +336,7 @@ object AudioEngine {
         }
     }
 
+    @SuppressLint("MissingPermission") // RECORD_AUDIO is checked in start()
     private fun createRecord(device: AudioDeviceInfo?): AudioRecord? {
         val sources = when (AppState.inputSource) {
             1 -> intArrayOf(MediaRecorder.AudioSource.UNPROCESSED, MediaRecorder.AudioSource.VOICE_RECOGNITION, MediaRecorder.AudioSource.MIC)
@@ -376,7 +384,7 @@ object AudioEngine {
                 if (min <= 0) continue
                 val bytesPerSample = if (floatEncoding) 4 else 2
                 val bufferBytes = max(min * 2, frames * bytesPerSample * 2 * 2)
-                val trk = AudioTrack.Builder()
+                val builder = AudioTrack.Builder()
                     .setAudioAttributes(attrs)
                     .setAudioFormat(
                         AudioFormat.Builder()
@@ -387,8 +395,10 @@ object AudioEngine {
                     )
                     .setBufferSizeInBytes(bufferBytes)
                     .setTransferMode(AudioTrack.MODE_STREAM)
-                    .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
-                    .build()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    builder.setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+                }
+                val trk = builder.build()
                 if (trk.state != AudioTrack.STATE_INITIALIZED) {
                     trk.release()
                     continue

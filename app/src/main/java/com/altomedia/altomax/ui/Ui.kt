@@ -160,8 +160,8 @@ class SwitchRow(
 class SliderRow(
     context: Context,
     private val title: String,
-    private val min: Float,
-    private val max: Float,
+    private val rangeMin: Float,
+    private val rangeMax: Float,
     private val step: Float,
     value: Float,
     private val format: (Float) -> String,
@@ -169,7 +169,7 @@ class SliderRow(
 ) : LinearLayout(context) {
     private val valueLabel: TextView
     private val bar: SeekBar
-    private val steps: Int = ((max - min) / step).toInt().coerceAtLeast(1)
+    private val steps: Int = ((rangeMax - rangeMin) / step).toInt().coerceAtLeast(1)
 
     init {
         orientation = LinearLayout.VERTICAL
@@ -187,13 +187,13 @@ class SliderRow(
         addView(head)
         bar = SeekBar(context).apply {
             max = steps
-            progress = (((value - min) / step).toInt()).coerceIn(0, steps)
+            progress = (((value - rangeMin) / step).toInt()).coerceIn(0, steps)
             progressTintList = ColorStateList.valueOf(Palette.AMBER)
             thumbTintList = ColorStateList.valueOf(Palette.AMBER_SOFT)
             setPadding(0, context.dp(6f), 0, context.dp(6f))
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                    val v = min + progress * step
+                    val v = rangeMin + progress * step
                     valueLabel.text = format(v)
                     if (fromUser) onChange(v)
                 }
@@ -206,7 +206,7 @@ class SliderRow(
     }
 
     fun setValue(v: Float) {
-        val p = (((v - min) / step).toInt()).coerceIn(0, steps)
+        val p = (((v - rangeMin) / step).toInt()).coerceIn(0, steps)
         if (bar.progress != p) bar.progress = p
         valueLabel.text = format(v)
     }

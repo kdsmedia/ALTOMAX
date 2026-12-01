@@ -6,6 +6,7 @@ import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sign
 import kotlin.math.sqrt
@@ -23,6 +24,7 @@ class NoiseGate(private val fs: Float) {
     private var env = 0f
     private var gain = 0f
     private var holdCounter = 0
+    private var noiseFloor = 1e-5f
     private val envAttack = coef(0.5f, fs)
     private val envRelease = coef(80f, fs)
     private val openCoef = coef(0.6f, fs)
@@ -38,6 +40,7 @@ class NoiseGate(private val fs: Float) {
         env = 0f
         gain = 0f
         holdCounter = 0
+        noiseFloor = 1e-5f
         detL.reset()
         detR.reset()
         isOpen = false
@@ -53,7 +56,6 @@ class NoiseGate(private val fs: Float) {
         rangeDb: Float,
     ) {
         val threshold = dbToGain(thresholdDb)
-        val closeThreshold = threshold * 0.707f
         val floor = dbToGain(rangeDb)
         val holdSamples = (holdMs / 1000f * fs).toInt()
         val closeCoef = coef(decayMs.coerceIn(10f, 2000f), fs)
@@ -65,7 +67,22 @@ class NoiseGate(private val fs: Float) {
             val x = max(abs(dl), abs(dr))
             env += (if (x > env) envAttack else envRelease) * (x - env)
 
-            if (env > threshold) {
+            // Track the residual floor only while the gate is closed. Upward
+            // tracking is slow so a decaying note is not mistaken for noise.
+            val learnCap = dbToGain(-50f)
+            if (env < noiseFloor) {
+                noiseFloor += (if (isOpen) 0.0005f else 0.001f) * (env - noiseFloor)
+            } else if (env < learnCap) {
+                // Learn steady low-level hiss even if it initially opened the
+                // gate; never learn a normal guitar note.
+                noiseFloor += 0.00002f * (env - noiseFloor)
+            }
+            // A noisy headset must raise the gate above its own hiss; a quiet
+            // rig keeps the user threshold and therefore keeps long tails.
+            val effective = max(threshold, min(noiseFloor * 3.5f, dbToGain(-30f)))
+            val closeThreshold = effective * 0.707f
+
+            if (env > effective) {
                 isOpen = true
                 holdCounter = holdSamples
             } else if (isOpen) {
@@ -246,7 +263,7 @@ class HumFilter(private val fs: Float) {
     }
 
     companion object {
-        private const val HARMONICS = 10
+        private const val HARMONICS = 16
     }
 }
 

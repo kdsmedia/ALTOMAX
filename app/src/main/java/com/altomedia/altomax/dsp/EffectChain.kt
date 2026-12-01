@@ -26,6 +26,8 @@ class EffectChain(private val fs: Float) {
     private val cab = CabEffect(fs)
     private val hum = HumFilter(fs)
     private val limiter = Limiter(fs)
+    private val noiseLpL = Biquad()
+    private val noiseLpR = Biquad()
 
     private val hpf1L = Biquad()
     private val hpf1R = Biquad()
@@ -45,6 +47,8 @@ class EffectChain(private val fs: Float) {
     val detectedHumHz: Int get() = hum.detectedHz
 
     init {
+        noiseLpL.lowpass(fs, 8000f, 0.707f)
+        noiseLpR.lowpass(fs, 8000f, 0.707f)
         hpf1L.highpass(fs, 70f, 0.5412f)
         hpf1R.highpass(fs, 70f, 0.5412f)
         hpf2L.highpass(fs, 70f, 1.3066f)
@@ -70,6 +74,7 @@ class EffectChain(private val fs: Float) {
         chorus.reset(); flanger.reset(); phaser.reset(); tremolo.reset()
         eq.reset(); delay.reset(); reverb.reset(); cab.reset()
         hum.reset(); limiter.reset()
+        noiseLpL.reset(); noiseLpR.reset()
         inputMeter.reset(); outputMeter.reset()
         inputS.snap(1f); trimS.snap(1f); masterS.snap(0.7f)
         lastTypes.fill(null)
@@ -189,9 +194,14 @@ class EffectChain(private val fs: Float) {
             }
         }
 
+        for (i in 0 until frames) {
+            left[i] = noiseLpL.process(left[i])
+            right[i] = noiseLpR.process(right[i])
+        }
+
         val targetTrim = dbToGain(cfg.presetTrimDb)
         for (i in 0 until frames) {
-            val g = trimS.next(targetTrim) * masterS.next(cfg.masterVolume)
+            val g = trimS.next(targetTrim) * masterS.next(cfg.masterVolume) * 2f
             left[i] *= g
             right[i] *= g
         }

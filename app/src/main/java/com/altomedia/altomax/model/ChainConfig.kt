@@ -35,7 +35,7 @@ class ChainConfig(
                 val type = def.types.first()
                 SlotConfig(type, type == EffectType.GATE, type.defaultParams)
             },
-            masterVolume = 0.85f,
+            masterVolume = 1f,
             inputGainDb = 10f,
             humMode = HUM_50,
             humDepth = 1f,

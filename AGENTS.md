@@ -13,7 +13,9 @@ export JAVA_HOME=/path/to/jdk-21
 - Release signing reads `keystore.properties` + `keystore/ALTOMEDIA.jks`.
   Both are gitignored on purpose (public repo). Use `keystore.properties.example`.
 - Unit tests include Robolectric native-graphics screenshots in `app/build/screens`.
-- `DemoRenderTest` writes `app/build/dsp-demo.wav` (10 presets).
+- `DemoRenderTest` writes `app/build/dsp-demo.wav` (10 presets) at output 100%.
+- Effects screen has a scrollable type-chip row plus **PEDAL LAIN** library for
+  every EffectType, so no pedal is hidden when a slot is single-type.
 - Low-latency path: block AUTO=64 / LOW=48 / SAFE=192 frames; AudioTrack buffer
   is set to 4 blocks, AudioRecord uses the device minimum, and the oversampler
   is 33-tap. Keep the DSP per block under the buffer time or raise buffer mode.
@@ -47,8 +49,10 @@ export JAVA_HOME=/path/to/jdk-21
   -> `ChainConfig.presetTrimDb`, applied after cab and before master. Keep the
   factory trims balanced; do not replace them with a global boost.
 - `NoiseGate` detects on a 120 Hz high-passed copy, so 50/100 Hz hum cannot open
-  it. Preset THRESH is -50..-56 dB with 500–1000 ms release; hum notches are
-  10 harmonics at Q=16. The compressor has a gentle upward sustain below threshold.
+  it. Preset THRESH is -50..-56 dB with 500–1000 ms release; the gate learns a
+  steady noise floor below -50 dBFS and raises its threshold on hiss. Hum
+  notches are 16 harmonics at Q=16. The compressor has upward sustain below
+  threshold. Output has a fixed +6 dB boost and an 8 kHz low-pass.
 - `DriveEffect` uses 4x oversampling (49-tap FIR), reduced max gain and a gentler
   output level. Raise these only if you verify headroom on the demo render.
 - Local `dp()` helpers in custom views return `Float`; use `.toInt()` for

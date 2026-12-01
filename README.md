@@ -30,7 +30,7 @@ berjalan di perangkat (offline, tanpa internet).
   high-pass 120 Hz supaya hum 50/100 Hz tidak membuka gate.
 - **Sustain alami**: ambang gate preset -50…-56 dB dengan release 500–1000 ms,
   plus kompresor dengan upward sustain lembut agar nada melodi tidak terpotong.
-- **Hum / ground-loop filter**: notch 50 Hz atau 60 Hz + 10 harmonisa, mode AUTO.
+- **Hum / ground-loop filter**: notch 50 Hz atau 60 Hz + 16 harmonisa, mode AUTO.
 - **Rumble filter** 70 Hz, **output limiter**, dan **input gain** 0–36 dB.
 - **Output volume** di header dan di Seting.
 - **Level preset konsisten**: setiap preset punya trim output internal, jadi
@@ -155,7 +155,7 @@ tersebut, gunakan `assembleDebug` atau buat keystore sendiri.
 Urutan sinyal:
 
 ```
-input gain → hum notch (10 harmonisa) → HPF 70 Hz → noise gate → compressor
+input gain → hum notch (16 harmonisa) → HPF 70 Hz → noise gate adaptif → compressor
 → auto-wah → overdrive/distortion/fuzz (4x oversampled) → chorus/flanger/phaser/tremolo
 → EQ 3-band → delay → reverb → cabinet → preset trim → master volume → limiter
 ```
@@ -169,7 +169,11 @@ input gain → hum notch (10 harmonisa) → HPF 70 Hz → noise gate → compres
   dan release 500–1000 ms di preset agar ekor nada tidak terpotong.
 - Compressor memberi upward sustain maksimal +5 dB pada level rendah; gate tetap
   menutup saat benar-benar senyap.
-- Hum filter memakai biquad notch Q=16 pada fundamental + 10 harmonisa.
+- Hum filter memakai biquad notch Q=16 pada fundamental + 16 harmonisa.
+- Gate adaptif menaikkan ambang di atas noise floor headset yang berisik, tetapi
+  tetap memakai ambang preset saat rig senyap agar sustain panjang.
+- Low-pass 8 kHz membuang hiss tinggi setelah cab; output boost +6 dB dan
+  default OUTPUT 100%.
 - Limiter memakai soft-clip ceiling 0.985 dan release 140 ms.
 - Audio engine: `AudioRecord` mono (float atau PCM16) → DSP per blok →
   `AudioTrack` stereo, dengan `preferredDevice` eksplisit untuk input dan output.
@@ -182,7 +186,7 @@ input gain → hum notch (10 harmonisa) → HPF 70 Hz → noise gate → compres
 ./gradlew :app:testDebugUnitTest
 ```
 
-28 tes berjalan di JVM:
+29 tes berjalan di JVM:
 
 - Notch 50 Hz menolak hum >35 dB dan tetap melewatkan gitar.
 - Hum filter menekan 50 Hz >40 dB.
@@ -191,7 +195,10 @@ input gain → hum notch (10 harmonisa) → HPF 70 Hz → noise gate → compres
 - Delay berbunyi tepat pada waktu yang dipilih; reverb punya ekor yang meluruh.
 - Setiap tipe efek dan setiap preset pabrik: finite, bounded, dan audible.
 - Level 10 preset pabrik berada dalam rentang <1,6x (gain staging konsisten).
-- Nada level rendah tetap lolos gate (sustain) dan kompresor menaikkan ekor nada.
+- Nada level rendah tetap lolos gate (sustain), kompresor menaikkan ekor nada,
+  dan gate menutup pada hiss tetap.
+- Semua tipe pedal (DRIVE/DIST/FUZZ/FLANGER/PHASER/TREMOLO) bisa dipilih lewat
+  tombol **PEDAL LAIN** dan chip tipe yang bisa digeser.
 - Hum 50/100/150/250 Hz diredam; hum + noise ditutup gate hingga < -80 dBFS.
 - Preset JSON round-trip; data rusak jatuh ke default dengan aman.
 - Demo render 10 preset pabrik ditulis sebagai WAV untuk didengarkan.

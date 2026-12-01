@@ -376,6 +376,18 @@ class DspTest {
     }
 
     @Test
+    fun noiseGateClosesOnSteadyHiss() {
+        val n = (3f * fs).toInt()
+        val l = sine(300f, 0.003f, 3f)
+        val r = l.copyOf()
+        val gate = NoiseGate(fs)
+        gate.process(l, r, n, -56f, 700f, 180f, -60f)
+        val out = rms(l, (2.5f * fs).toInt(), n)
+        assertTrue("gate must close on steady hiss, open=${gate.isOpen} rms=$out", !gate.isOpen)
+        assertTrue("hiss must be attenuated, rms=$out", out < 5e-4)
+    }
+
+    @Test
     fun noiseGateKeepsLowLevelSustain() {
         val n = (2f * fs).toInt()
         val l = sine(220f, 0.004f, 2f)

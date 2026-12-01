@@ -1,5 +1,6 @@
 package com.altomedia.altomax.ui
 
+import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -32,6 +33,7 @@ class EffectsScreen(context: Context) : LinearLayout(context) {
     private val overlayStatus: TextView
     private val overlayError: TextView
     private val typeRow: LinearLayout
+    private val typeScroll: HorizontalScrollView
     private val stripScroll: HorizontalScrollView
     private val strip: LinearLayout
     private val minis = ArrayList<MiniPedalView>()
@@ -91,16 +93,16 @@ class EffectsScreen(context: Context) : LinearLayout(context) {
             compact = true
             label = "OUTPUT"
             accent = Palette.AMBER
-            displayText = "70%"
+            displayText = "100%"
         }
         outputKnob.onValueChange = { v ->
             AppState.setMaster(v)
             outputKnob.displayText = "${(v * 100).toInt()}%"
         }
         outputKnob.onReset = {
-            AppState.setMaster(0.7f)
-            outputKnob.value = 0.7f
-            outputKnob.displayText = "70%"
+            AppState.setMaster(1f)
+            outputKnob.value = 1f
+            outputKnob.displayText = "100%"
         }
         outCol.addView(outputKnob, LayoutParams(dp(44f), dp(44f)))
         header.addView(outCol)
@@ -221,9 +223,17 @@ class EffectsScreen(context: Context) : LinearLayout(context) {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16f), 0, dp(16f), 0)
+        }
+        typeScroll = HorizontalScrollView(context).apply {
+            isHorizontalScrollBarEnabled = false
+            clipToPadding = false
             visibility = GONE
         }
-        addView(typeRow, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40f)))
+        typeScroll.addView(typeRow, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+        addView(typeScroll, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40f)))
 
         // ---------- pedalboard strip ----------
         stripScroll = HorizontalScrollView(context).apply {
@@ -292,16 +302,14 @@ class EffectsScreen(context: Context) : LinearLayout(context) {
     private fun rebuildTypeChips(slotIndex: Int, current: EffectType) {
         typeRow.removeAllViews()
         val types = ChainLayout.slots[slotIndex].types
-        if (types.size <= 1) {
-            typeRow.visibility = GONE
-            return
+        typeScroll.visibility = VISIBLE
+        if (types.size > 1) {
+            typeRow.addView(
+                textView(context, "TYPE", 6.6f, Palette.MUTED, context.condensedBold(), 0.18f).also {
+                    it.setPadding(0, 0, dp(10f), 0)
+                }
+            )
         }
-        typeRow.visibility = VISIBLE
-        typeRow.addView(
-            textView(context, "TYPE", 6.6f, Palette.MUTED, context.condensedBold(), 0.18f).also {
-                it.setPadding(0, 0, dp(10f), 0)
-            }
-        )
         for (type in types) {
             val on = type == current
             val chip = textView(
@@ -323,6 +331,37 @@ class EffectsScreen(context: Context) : LinearLayout(context) {
                 it.rightMargin = dp(6f)
             })
         }
+        val library = textView(
+            context, "PEDAL LAIN ›", 8.2f, Palette.AMBER,
+            context.condensedBold(), 0.08f, Gravity.CENTER
+        )
+        library.background = rounded(Palette.PANEL2, dpf(13f), Palette.STROKE, dp(1f))
+        library.setPadding(dp(12f), dp(6f), dp(12f), dp(6f))
+        library.isClickable = true
+        library.setOnClickListener { showPedalLibrary() }
+        typeRow.addView(library, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+
+    private fun showPedalLibrary() {
+        val types = EffectType.values().filter { type ->
+            ChainLayout.slots.any { it.types.contains(type) }
+        }
+        val labels = types.map { "${it.fullName}  •  ${it.model}" }.toTypedArray()
+        AlertDialog.Builder(context)
+            .setTitle("PILIH PEDAL")
+            .setItems(labels) { _, which ->
+                val type = types[which]
+                val slotIndex = ChainLayout.slots.indexOfFirst { it.types.contains(type) }
+                if (slotIndex >= 0) {
+                    AppState.selectSlot(slotIndex)
+                    AppState.setSlotType(slotIndex, type)
+                    if (!AppState.slots[slotIndex].enabled) AppState.toggleSlot(slotIndex)
+                    refresh()
+                    scrollToMini(slotIndex)
+                }
+            }
+            .setNegativeButton("TUTUP", null)
+            .show()
     }
 
     fun updateConnection(info: AudioRoute.Info?, isRunning: Boolean, error: String?) {

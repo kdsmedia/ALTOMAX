@@ -29,7 +29,7 @@ object AppState {
     var presets: List<Preset> = emptyList()
         private set
 
-    var masterVolume = 0.85f
+    var masterVolume = 1f
     var inputGainDb = 10f
     var humMode = ChainConfig.HUM_50
     var humDepth = 1f
@@ -274,11 +274,11 @@ object AppState {
                 val loaded = SlotJson.decodeSlots(o.optJSONArray("slots"))
                 slots.clear()
                 slots.addAll(loaded)
-                masterVolume = o.optDouble("master", 0.85).toFloat().coerceIn(0f, 1f)
+                masterVolume = o.optDouble("master", 1.0).toFloat().coerceIn(0f, 1f)
                 inputGainDb = o.optDouble("inGain", 10.0).toFloat().coerceIn(0f, 36f)
                 if (!prefs.getBoolean(KEY_GAIN_MIGRATED, false)) {
                     if (inputGainDb <= 6f) inputGainDb = 10f
-                    if (masterVolume <= 0.71f) masterVolume = 0.85f
+                    if (masterVolume <= 0.95f) masterVolume = 1f
                     prefs.edit().putBoolean(KEY_GAIN_MIGRATED, true).apply()
                 }
                 humMode = o.optInt("hum", ChainConfig.HUM_50).coerceIn(0, 3)
@@ -349,7 +349,7 @@ object AppState {
     fun stateFromJson(o: JSONObject) {
         slots.clear()
         slots.addAll(SlotJson.decodeSlots(o.optJSONArray("slots")))
-        masterVolume = o.optDouble("master", 0.85).toFloat().coerceIn(0f, 1f)
+        masterVolume = o.optDouble("master", 1.0).toFloat().coerceIn(0f, 1f)
         inputGainDb = o.optDouble("inGain", 10.0).toFloat().coerceIn(0f, 36f)
         humMode = o.optInt("hum", ChainConfig.HUM_50).coerceIn(0, 3)
         humDepth = o.optDouble("humDepth", 1.0).toFloat().coerceIn(0f, 1f)

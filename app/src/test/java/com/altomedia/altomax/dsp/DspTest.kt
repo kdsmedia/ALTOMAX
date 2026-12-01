@@ -389,7 +389,7 @@ class DspTest {
         val r = l.copyOf()
         HumFilter(fs).process(l, r, n, ChainConfig.HUM_50, 1f)
         val gate = NoiseGate(fs)
-        gate.process(l, r, n, -56f, 350f, 120f, -60f)
+        gate.process(l, r, n, -56f, 220f, 60f, -60f)
         Compressor(fs).process(l, r, n, -28f, 4f, 10f, 3f)
         val out = rms(l, (2f * fs).toInt(), n)
         assertTrue("tail must be silent, open=${gate.isOpen} rms=$out", out < 5e-4)

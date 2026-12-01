@@ -28,7 +28,7 @@ berjalan di perangkat (offline, tanpa internet).
 - **10 preset pabrik** + simpan / hapus preset sendiri.
 - **Noise gate wajib** (master switch) di semua preset; detektor gate memakai
   high-pass 120 Hz supaya hum 50/100 Hz tidak membuka gate.
-- **Sustain alami**: ambang gate preset -50…-56 dB dengan release 220–450 ms
+- **Sustain alami**: ambang gate preset -50…-56 dB dengan release 140–280 ms
   dan hold pendek, jadi nada tidak terpotong tetapi ekor noise tidak ikut terdengar.
 - **Hum / ground-loop filter**: notch 50 Hz atau 60 Hz + 16 harmonisa, mode AUTO.
 - **Rumble filter** 70 Hz, **output limiter**, dan **input gain** 0–36 dB.
@@ -166,7 +166,7 @@ input gain → hum notch (16 harmonisa) → HPF 70 Hz → noise gate adaptif →
 - Delay memakai interpolasi fractional; indeks dihitung dengan `floor()` agar
   aman untuk delay panjang (bug presisi float sudah diperbaiki).
 - Gate memakai detektor high-pass 120 Hz, hysteresis, hold, attack 0.6 ms,
-  dan release 220–450 ms di preset agar ekor nada tidak terpotong dan noise tidak terdengar.
+  dan release 140–280 ms di preset agar ekor nada tidak terpotong dan noise tidak terdengar.
 - Compressor tidak menaikkan noise floor; gate menutup cepat setelah nada turun
   di bawah ambang sehingga tidak ada dengung di akhir nada.
 - Hum filter memakai biquad notch Q=16 pada fundamental + 16 harmonisa; default

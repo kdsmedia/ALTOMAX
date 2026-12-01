@@ -55,7 +55,7 @@ object FactoryPresets {
         preset(
             "factory-clean", "CLEAN ROOM", "CLEAN",
             "Bersih, transparan, sedikit chorus dan reverb ruangan.",
-            slot(EffectType.GATE, true, "THRESH" to -56f, "DECAY" to 350f, "HOLD" to 120f, "RANGE" to -60f),
+            slot(EffectType.GATE, true, "THRESH" to -56f, "DECAY" to 220f, "HOLD" to 60f, "RANGE" to -60f),
             slot(EffectType.COMP, true, "SUSTAIN" to -28f, "RATIO" to 2.5f, "ATTACK" to 12f, "LEVEL" to 3f),
             wahOff,
             slot(EffectType.DRIVE, false, "DRIVE" to 15f, "TONE" to 60f, "LEVEL" to 50f, "BIAS" to 20f),
@@ -69,7 +69,7 @@ object FactoryPresets {
         preset(
             "factory-blues", "BLUES BREAKER", "BLUES",
             "Overdrive hangat ala tube amp, respons dinamis.",
-            slot(EffectType.GATE, true, "THRESH" to -55f, "DECAY" to 350f, "HOLD" to 120f, "RANGE" to -60f),
+            slot(EffectType.GATE, true, "THRESH" to -55f, "DECAY" to 220f, "HOLD" to 60f, "RANGE" to -60f),
             slot(EffectType.COMP, true, "SUSTAIN" to -26f, "RATIO" to 3f, "ATTACK" to 15f, "LEVEL" to 4f),
             wahOff,
             slot(EffectType.DRIVE, true, "DRIVE" to 38f, "TONE" to 55f, "LEVEL" to 55f, "BIAS" to 30f),
@@ -83,7 +83,7 @@ object FactoryPresets {
         preset(
             "factory-crunch", "CRUNCH 80s", "ROCK",
             "Distorsi British, chorus lebar, delay tape.",
-            slot(EffectType.GATE, true, "THRESH" to -53f, "DECAY" to 300f, "HOLD" to 100f, "RANGE" to -60f),
+            slot(EffectType.GATE, true, "THRESH" to -53f, "DECAY" to 180f, "HOLD" to 50f, "RANGE" to -60f),
             slot(EffectType.COMP, true, "SUSTAIN" to -24f, "RATIO" to 3.5f, "ATTACK" to 8f, "LEVEL" to 3f),
             wahOff,
             slot(EffectType.DRIVE, true, "DRIVE" to 55f, "TONE" to 60f, "LEVEL" to 50f, "BIAS" to 20f),
@@ -97,7 +97,7 @@ object FactoryPresets {
         preset(
             "factory-metal", "METAL CORE", "METAL",
             "Hi-gain rapat, mid scooped, gate agresif anti noise.",
-            slot(EffectType.GATE, true, "THRESH" to -50f, "DECAY" to 220f, "HOLD" to 70f, "RANGE" to -70f),
+            slot(EffectType.GATE, true, "THRESH" to -50f, "DECAY" to 140f, "HOLD" to 40f, "RANGE" to -70f),
             compOff,
             wahOff,
             slot(EffectType.DIST, true, "GAIN" to 68f, "TONE" to 55f, "LEVEL" to 45f, "PRESENCE" to 50f),
@@ -111,7 +111,7 @@ object FactoryPresets {
         preset(
             "factory-fuzz", "FUZZ STONER", "FUZZ",
             "Fuzz gempal, sustain panjang, sedikit delay.",
-            slot(EffectType.GATE, true, "THRESH" to -52f, "DECAY" to 300f, "HOLD" to 100f, "RANGE" to -65f),
+            slot(EffectType.GATE, true, "THRESH" to -52f, "DECAY" to 180f, "HOLD" to 50f, "RANGE" to -65f),
             slot(EffectType.COMP, true, "SUSTAIN" to -30f, "RATIO" to 4f, "ATTACK" to 6f, "LEVEL" to 0f),
             wahOff,
             slot(EffectType.FUZZ, true, "FUZZ" to 62f, "TONE" to 52f, "LEVEL" to 40f, "GATE" to 55f),
@@ -125,7 +125,7 @@ object FactoryPresets {
         preset(
             "factory-ambient", "AMBIENT SKY", "AMBIENT",
             "Delay panjang dan reverb luas untuk tekstur atmosferik.",
-            slot(EffectType.GATE, true, "THRESH" to -56f, "DECAY" to 450f, "HOLD" to 150f, "RANGE" to -55f),
+            slot(EffectType.GATE, true, "THRESH" to -56f, "DECAY" to 280f, "HOLD" to 80f, "RANGE" to -55f),
             slot(EffectType.COMP, true, "SUSTAIN" to -30f, "RATIO" to 2f, "ATTACK" to 25f, "LEVEL" to 4f),
             wahOff,
             slot(EffectType.DRIVE, false, "DRIVE" to 10f, "TONE" to 65f, "LEVEL" to 50f, "BIAS" to 20f),
@@ -139,7 +139,7 @@ object FactoryPresets {
         preset(
             "factory-funk", "FUNK WAH", "FUNK",
             "Auto-wah sensitif, kompresi rapat, ritmis.",
-            slot(EffectType.GATE, true, "THRESH" to -54f, "DECAY" to 280f, "HOLD" to 90f, "RANGE" to -60f),
+            slot(EffectType.GATE, true, "THRESH" to -54f, "DECAY" to 160f, "HOLD" to 45f, "RANGE" to -60f),
             slot(EffectType.COMP, true, "SUSTAIN" to -30f, "RATIO" to 3.5f, "ATTACK" to 5f, "LEVEL" to 5f),
             slot(EffectType.WAH, true, "SENS" to 62f, "RANGE" to 65f, "Q" to 3.2f, "MIX" to 100f),
             slot(EffectType.DRIVE, false, "DRIVE" to 20f, "TONE" to 60f, "LEVEL" to 50f, "BIAS" to 20f),
@@ -153,7 +153,7 @@ object FactoryPresets {
         preset(
             "factory-lead", "LEAD SOLO", "LEAD",
             "Distorsi tebal dengan delay dan reverb untuk solo.",
-            slot(EffectType.GATE, true, "THRESH" to -50f, "DECAY" to 350f, "HOLD" to 120f, "RANGE" to -65f),
+            slot(EffectType.GATE, true, "THRESH" to -50f, "DECAY" to 220f, "HOLD" to 60f, "RANGE" to -65f),
             slot(EffectType.COMP, true, "SUSTAIN" to -26f, "RATIO" to 3f, "ATTACK" to 8f, "LEVEL" to 2f),
             wahOff,
             slot(EffectType.DIST, true, "GAIN" to 60f, "TONE" to 55f, "LEVEL" to 45f, "PRESENCE" to 45f),
@@ -167,7 +167,7 @@ object FactoryPresets {
         preset(
             "factory-acoustic", "ACOUSTIC", "AKUSTIK",
             "Untuk gitar akustik: kompresi lembut, tanpa cab sim.",
-            slot(EffectType.GATE, true, "THRESH" to -56f, "DECAY" to 1000f, "HOLD" to 300f, "RANGE" to -55f),
+            slot(EffectType.GATE, true, "THRESH" to -56f, "DECAY" to 280f, "HOLD" to 80f, "RANGE" to -55f),
             slot(EffectType.COMP, true, "SUSTAIN" to -30f, "RATIO" to 2.5f, "ATTACK" to 20f, "LEVEL" to 4f),
             wahOff,
             slot(EffectType.DRIVE, false, "DRIVE" to 10f, "TONE" to 60f, "LEVEL" to 50f, "BIAS" to 20f),
@@ -181,7 +181,7 @@ object FactoryPresets {
         preset(
             "factory-surf", "SURF ROCK", "SURF",
             "Tremolo klasik dan spring reverb yang basah.",
-            slot(EffectType.GATE, true, "THRESH" to -55f, "DECAY" to 400f, "HOLD" to 130f, "RANGE" to -60f),
+            slot(EffectType.GATE, true, "THRESH" to -55f, "DECAY" to 240f, "HOLD" to 70f, "RANGE" to -60f),
             slot(EffectType.COMP, true, "SUSTAIN" to -30f, "RATIO" to 2.5f, "ATTACK" to 15f, "LEVEL" to 3f),
             wahOff,
             slot(EffectType.DRIVE, false, "DRIVE" to 25f, "TONE" to 62f, "LEVEL" to 50f, "BIAS" to 20f),

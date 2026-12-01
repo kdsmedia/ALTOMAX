@@ -32,6 +32,39 @@ object AudioRoute {
         val warning: String?,
     )
 
+    @Suppress("DEPRECATION")
+    fun isLegacyWired(am: AudioManager): Boolean = try {
+        am.isWiredHeadsetOn
+    } catch (_: Throwable) {
+        false
+    }
+
+    private fun isExternalInput(type: Int): Boolean = when (type) {
+        AudioDeviceInfo.TYPE_WIRED_HEADSET,
+        AudioDeviceInfo.TYPE_USB_HEADSET,
+        AudioDeviceInfo.TYPE_USB_DEVICE,
+        AudioDeviceInfo.TYPE_USB_ACCESSORY,
+        AudioDeviceInfo.TYPE_LINE_ANALOG,
+        AudioDeviceInfo.TYPE_LINE_DIGITAL,
+        AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> true
+        else -> false
+    }
+
+    private fun isExternalOutput(type: Int): Boolean = when (type) {
+        AudioDeviceInfo.TYPE_WIRED_HEADSET,
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+        AudioDeviceInfo.TYPE_USB_HEADSET,
+        AudioDeviceInfo.TYPE_USB_DEVICE,
+        AudioDeviceInfo.TYPE_USB_ACCESSORY,
+        AudioDeviceInfo.TYPE_LINE_ANALOG,
+        AudioDeviceInfo.TYPE_LINE_DIGITAL,
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+        AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+        AudioDeviceInfo.TYPE_HDMI,
+        AudioDeviceInfo.TYPE_DOCK -> true
+        else -> false
+    }
+
     fun pickInput(am: AudioManager, preference: Int): AudioDeviceInfo? {
         val devices = try {
             am.getDevices(AudioManager.GET_DEVICES_INPUTS).toList()
@@ -45,13 +78,22 @@ object AudioRoute {
             }
             return null
         }
-        val wired = find(AudioDeviceInfo.TYPE_WIRED_HEADSET)
-        val usb = find(AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_DEVICE)
+        val wired = find(
+            AudioDeviceInfo.TYPE_WIRED_HEADSET,
+            AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+        )
+        val usb = find(
+            AudioDeviceInfo.TYPE_USB_HEADSET,
+            AudioDeviceInfo.TYPE_USB_DEVICE,
+            AudioDeviceInfo.TYPE_USB_ACCESSORY,
+        )
+        val line = find(AudioDeviceInfo.TYPE_LINE_ANALOG, AudioDeviceInfo.TYPE_LINE_DIGITAL)
+        val bt = find(AudioDeviceInfo.TYPE_BLUETOOTH_SCO)
         val builtin = find(AudioDeviceInfo.TYPE_BUILTIN_MIC)
         return when (preference) {
-            1 -> wired ?: usb ?: builtin ?: devices.firstOrNull()
+            1 -> wired ?: usb ?: line ?: bt ?: builtin ?: devices.firstOrNull()
             2 -> builtin ?: devices.firstOrNull()
-            else -> wired ?: usb ?: builtin ?: devices.firstOrNull()
+            else -> wired ?: usb ?: line ?: bt ?: builtin ?: devices.firstOrNull()
         }
     }
 
@@ -69,12 +111,21 @@ object AudioRoute {
             return null
         }
         val wired = find(AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES)
-        val usb = find(AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_USB_DEVICE)
+        val usb = find(
+            AudioDeviceInfo.TYPE_USB_HEADSET,
+            AudioDeviceInfo.TYPE_USB_DEVICE,
+            AudioDeviceInfo.TYPE_USB_ACCESSORY,
+        )
+        val line = find(AudioDeviceInfo.TYPE_LINE_ANALOG, AudioDeviceInfo.TYPE_LINE_DIGITAL)
+        val bt = find(
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+            AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+        )
         val speaker = find(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER)
         return when (preference) {
-            1 -> wired ?: usb ?: speaker ?: devices.firstOrNull()
+            1 -> wired ?: usb ?: line ?: bt ?: speaker ?: devices.firstOrNull()
             2 -> speaker ?: devices.firstOrNull()
-            else -> wired ?: usb ?: speaker ?: devices.firstOrNull()
+            else -> wired ?: usb ?: line ?: bt ?: speaker ?: devices.firstOrNull()
         }
     }
 
@@ -90,6 +141,12 @@ object AudioRoute {
             AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "Speaker Bawaan"
             AudioDeviceInfo.TYPE_BUILTIN_EARPIECE -> "Earpiece"
             AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "Bluetooth"
+            AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "Bluetooth Headset"
+            AudioDeviceInfo.TYPE_LINE_ANALOG -> "Line / Jack"
+            AudioDeviceInfo.TYPE_LINE_DIGITAL -> "Line Digital"
+            AudioDeviceInfo.TYPE_USB_ACCESSORY -> "USB Audio"
+            AudioDeviceInfo.TYPE_HDMI -> "HDMI"
+            AudioDeviceInfo.TYPE_DOCK -> "Dock"
             else -> "Audio"
         }
         return if (name.isEmpty()) type else "$type • $name"
@@ -98,44 +155,36 @@ object AudioRoute {
     fun detect(am: AudioManager, inputPreference: Int, outputPreference: Int): Info {
         val input = pickInput(am, inputPreference)
         val output = pickOutput(am, outputPreference)
-        val externalInput = input != null && (
-            input.type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
-                input.type == AudioDeviceInfo.TYPE_USB_HEADSET ||
-                input.type == AudioDeviceInfo.TYPE_USB_DEVICE
-            )
-        val externalOutput = output != null && (
-            output.type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
-                output.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES ||
-                output.type == AudioDeviceInfo.TYPE_USB_HEADSET ||
-                output.type == AudioDeviceInfo.TYPE_USB_DEVICE
-            )
+        val legacyWired = isLegacyWired(am)
+        val externalInput = input != null && isExternalInput(input.type)
+        val externalOutput = (output != null && isExternalOutput(output.type)) || legacyWired
         val fourPole = input?.type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
             output?.type == AudioDeviceInfo.TYPE_WIRED_HEADSET
-        val headphonesOnly = output?.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES &&
-            input?.type != AudioDeviceInfo.TYPE_WIRED_HEADSET
+        val headphonesOnly = externalOutput && !externalInput
         val warning = when {
-            !externalInput && !externalOutput ->
-                "Headset 4-pole (TRRS) belum terdeteksi"
-            !externalInput && headphonesOnly ->
-                "Headphone 3-pole terdeteksi. Gunakan headset 4-pole (TRRS) agar mikrofon aktif."
-            !externalInput ->
-                "Mikrofon headset belum terdeteksi. Gunakan headset 4-pole (TRRS)."
+            !externalOutput && !externalInput ->
+                "Headset/jack belum terdeteksi"
             !externalOutput ->
-                "Output masih speaker HP. Colok headset 4-pole."
+                "Output belum ke headset. Colok headset ke jack 3.5 mm."
+            !externalInput && headphonesOnly ->
+                "Output headset aktif, tetapi mikrofon headset belum terdeteksi. Input memakai mic HP; gunakan headset 4-pole (TRRS) untuk input dari jack."
             else -> null
         }
         return Info(
             input = input,
             output = output,
             inputLabel = label(input),
-            outputLabel = if (fourPole && output?.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES) {
-                "Headset 4-pole"
-            } else {
-                label(output)
+            outputLabel = when {
+                fourPole && output?.type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES -> "Headset 4-pole"
+                legacyWired && (output == null || output.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) ->
+                    "Jack 3.5 mm"
+                else -> label(output)
             },
             externalInput = externalInput,
             externalOutput = externalOutput,
-            ready = externalInput && externalOutput,
+            // Output-only (3-pole/TRS) must still play through the jack. The
+            // built-in mic is used with a warning instead of refusing to start.
+            ready = externalOutput,
             fourPole = fourPole,
             warning = warning,
         )

@@ -156,7 +156,12 @@ class MainActivity : AppCompatActivity() {
             ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
             return
         }
-        val info = detect()
+        var info = detect()
+        if (!info.ready && (AppState.inputSource != 0 || AppState.outputRoute != 0)) {
+            // A stale HEADSET/MIC HP/SPEAKER choice must not block detection.
+            AppState.updateAudioSettings(inputSource = 0, outputRoute = 0)
+            info = detect()
+        }
         if (info.ready) {
             startAudio()
         } else {
@@ -283,16 +288,18 @@ class MainActivity : AppCompatActivity() {
                     "1. Pakai headset 4-pole / 4 kontak (jack 3.5 mm TRRS).\n" +
                     "2. Colok headset ke jack headset HP.\n" +
                     "3. Pastikan mikrofon headset berfungsi.\n\n" +
-                    "Tanpa headset, aplikasi memakai mic + speaker HP dan berisiko feedback."
+                    "Tanpa headset, aplikasi memakai mic + speaker HP dan berisiko feedback.\n\n" +
+                    "INPUT: ${info.inputLabel}\nOUTPUT: ${info.outputLabel}"
             )
         )
         val dialog = darkDialog(panel)
         val cancel = actionButton(this, "BATAL", false, 42)
-        val again = actionButton(this, "CEK LAGI", false, 42)
+        val again = actionButton(this, "AUTO + CEK", false, 42)
         val proceed = actionButton(this, "TETAP HUBUNGKAN", true, 42)
         cancel.setOnClickListener { dialog.dismiss() }
         again.setOnClickListener {
             dialog.dismiss()
+            AppState.updateAudioSettings(inputSource = 0, outputRoute = 0)
             recheckDevices(true)
             val fresh = detect()
             if (fresh.ready) startAudio() else handler.postDelayed({ showNotDetectedDialog(detect()) }, 250)

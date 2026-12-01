@@ -122,22 +122,54 @@ object AudioEngine {
         }
 
         val inDev = AudioRoute.pickInput(am, AppState.inputSource)
-        val outDev = AudioRoute.pickOutput(am, AppState.outputRoute)
-        inputName = AudioRoute.label(inDev)
-        outputName = AudioRoute.label(outDev)
+        val pickedOut = AudioRoute.pickOutput(am, AppState.outputRoute)
+        // Some ROMs report only the speaker in getDevices() even though the
+        // 3.5 mm jack is connected. In that case use the platform default
+        // route (null preferred device), not the speaker.
+        val legacyWired = AudioRoute.isLegacyWired(am)
+        val outDev = if (legacyWired && (pickedOut == null ||
+            pickedOut.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER)) null else pickedOut
+        // Same for input: if the ROM hides the TRRS mic from getDevices(), let
+        // the platform choose the default mic (headset mic wins when present).
+        val useIn = if (legacyWired && (inDev == null ||
+            inDev.type == AudioDeviceInfo.TYPE_BUILTIN_MIC)) null else inDev
+        inputName = when {
+            legacyWired && useIn == null -> "Jack 3.5 mm (default)"
+            else -> AudioRoute.label(useIn)
+        }
+        outputName = if (legacyWired && outDev == null) "Jack 3.5 mm" else AudioRoute.label(outDev)
         headsetInput = inDev != null && (inDev.type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
             inDev.type == AudioDeviceInfo.TYPE_USB_HEADSET || inDev.type == AudioDeviceInfo.TYPE_USB_DEVICE)
-        speakerOutput = outDev == null || outDev.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+        speakerOutput = outDev != null && outDev.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
 
         requestFocus(am)
 
-        val rec = createRecord(inDev)
+        var rec = createRecord(useIn)
+        if (rec == null && (useIn == null || useIn.type != AudioDeviceInfo.TYPE_BUILTIN_MIC)) {
+            // Preferred headset input can fail to initialise on some ROMs.
+            val fallback = AudioRoute.pickInput(am, 2)
+            rec = createRecord(fallback)
+            if (rec != null) {
+                inputName = AudioRoute.label(fallback)
+                headsetInput = false
+                Log.w(TAG, "input fallback to ${inputName}")
+            }
+        }
         if (rec == null) {
             error = "Input audio tidak tersedia. Periksa izin mikrofon / headset."
             abandonFocus(am)
             return false
         }
-        val trk = createTrack(outDev)
+        var trk = createTrack(outDev)
+        if (trk == null && outDev != null) {
+            val fallback = AudioRoute.pickOutput(am, 2)
+            trk = createTrack(fallback)
+            if (trk != null) {
+                outputName = AudioRoute.label(fallback)
+                speakerOutput = true
+                Log.w(TAG, "output fallback to ${outputName}")
+            }
+        }
         if (trk == null) {
             rec.release()
             error = "Output audio tidak tersedia."

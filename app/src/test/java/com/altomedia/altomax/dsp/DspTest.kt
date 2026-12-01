@@ -364,7 +364,7 @@ class DspTest {
     }
 
     @Test
-    fun compressorSustainsLowLevelTail() {
+    fun compressorDoesNotLiftNoiseFloor() {
         val comp = Compressor(fs)
         val n = (2f * fs).toInt()
         val l = sine(220f, 0.002f, 2f)
@@ -372,7 +372,27 @@ class DspTest {
         comp.process(l, r, n, -28f, 4f, 10f, 0f)
         val out = rms(l, (1f * fs).toInt(), n)
         val input = 0.002 / kotlin.math.sqrt(2.0)
-        assertTrue("upward sustain must lift quiet tail, in=$input out=$out", out > input * 1.15)
+        assertTrue("compressor must not lift noise, in=$input out=$out", out <= input * 1.05)
+    }
+
+    @Test
+    fun tailAfterNoteIsSilent() {
+        val n = (2.5f * fs).toInt()
+        val noteSamples = (0.5f * fs).toInt()
+        val l = FloatArray(n) {
+            val t = it / fs
+            val note = if (it < noteSamples) (0.2f * sin(2.0 * PI * 196.0 * t)).toFloat() else 0f
+            val hum = 0.01f * sin(2.0 * PI * 50.0 * t) + 0.004f * sin(2.0 * PI * 100.0 * t) +
+                0.002f * sin(2.0 * PI * 150.0 * t)
+            (note + hum).toFloat()
+        }
+        val r = l.copyOf()
+        HumFilter(fs).process(l, r, n, ChainConfig.HUM_50, 1f)
+        val gate = NoiseGate(fs)
+        gate.process(l, r, n, -56f, 350f, 120f, -60f)
+        Compressor(fs).process(l, r, n, -28f, 4f, 10f, 3f)
+        val out = rms(l, (2f * fs).toInt(), n)
+        assertTrue("tail must be silent, open=${gate.isOpen} rms=$out", out < 5e-4)
     }
 
     @Test

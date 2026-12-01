@@ -92,12 +92,12 @@ class KnobView @JvmOverloads constructor(
         val cy = if (compact) (h - dp(14f)) / 2f else r + dp(3f)
         bodyShader = LinearGradient(
             cx - r, cy - r, cx + r, cy + r,
-            intArrayOf(0xFF565E6A.toInt(), 0xFF2A2F37.toInt(), 0xFF101318.toInt()),
+            intArrayOf(0xFFF4F6F9.toInt(), 0xFFC7CED7.toInt(), 0xFF8B949F.toInt()),
             floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP
         )
         capShader = RadialGradient(
             cx - r * 0.35f, cy - r * 0.4f, r * 1.15f,
-            intArrayOf(0xFF3E444D.toInt(), 0xFF1B1F25.toInt(), 0xFF07080A.toInt()),
+            intArrayOf(0xFFFFFFFF.toInt(), 0xFFDCE1E7.toInt(), 0xFF98A2AD.toInt()),
             floatArrayOf(0f, 0.62f, 1f), Shader.TileMode.CLAMP
         )
         ringShader = RadialGradient(
@@ -161,7 +161,7 @@ class KnobView @JvmOverloads constructor(
             val a = Math.toRadians(i * 360.0 / 44.0)
             val r1 = r - dp(6.5f)
             val r2 = r - dp(3.4f)
-            paint.color = if (i % 2 == 0) 0x22FFFFFF else 0x18000000
+            paint.color = if (i % 2 == 0) 0x55FFFFFF else 0x33000000
             canvas.drawLine(
                 cx + (cos(a) * r1).toFloat(), cy + (sin(a) * r1).toFloat(),
                 cx + (cos(a) * r2).toFloat(), cy + (sin(a) * r2).toFloat(), paint
@@ -174,7 +174,7 @@ class KnobView @JvmOverloads constructor(
         paint.shader = capShader
         canvas.drawCircle(cx, cy, r - dp(9f), paint)
         paint.shader = null
-        paint.color = withAlpha(0xFFFFFFFF.toInt(), (26 * dim).toInt())
+        paint.color = withAlpha(0xFF000000.toInt(), (70 * dim).toInt())
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = dp(1f)
         canvas.drawCircle(cx, cy, r - dp(9f), paint)

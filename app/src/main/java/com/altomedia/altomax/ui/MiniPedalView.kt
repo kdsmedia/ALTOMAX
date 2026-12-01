@@ -156,15 +156,15 @@ class MiniPedalView @JvmOverloads constructor(
         paint.alpha = 255
         paint.shader = RadialGradient(
             cx - r * 0.3f, cy - r * 0.35f, r * 1.4f,
-            intArrayOf(0xFF4C525B.toInt(), 0xFF24282F.toInt(), 0xFF0B0D10.toInt()),
+            intArrayOf(0xFFF2F4F7.toInt(), 0xFFBEC6CF.toInt(), 0xFF7C8691.toInt()),
             floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP
         )
         canvas.drawCircle(cx, cy, r, paint)
         paint.shader = null
-        stroke.color = 0x55FFFFFF
+        stroke.color = 0x66000000
         stroke.strokeWidth = dp(0.8f)
         canvas.drawCircle(cx, cy, r, stroke)
-        paint.color = 0xCCFFFFFF.toInt()
+        paint.color = 0xCC000000.toInt()
         paint.strokeWidth = dp(1.2f)
         canvas.drawLine(cx, cy, cx, cy - r * 0.65f, paint)
     }

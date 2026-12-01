@@ -49,10 +49,11 @@ export JAVA_HOME=/path/to/jdk-21
   -> `ChainConfig.presetTrimDb`, applied after cab and before master. Keep the
   factory trims balanced; do not replace them with a global boost.
 - `NoiseGate` detects on a 120 Hz high-passed copy, so 50/100 Hz hum cannot open
-  it. Preset THRESH is -50..-56 dB with 500–1000 ms release; the gate learns a
+  it. Preset THRESH is -50..-56 dB with 220–450 ms release; the gate learns a
   steady noise floor below -50 dBFS and raises its threshold on hiss. Hum
-  notches are 16 harmonics at Q=16. The compressor has upward sustain below
-  threshold. Output has a fixed +6 dB boost and an 8 kHz low-pass.
+  notches are 16 harmonics at Q=16. Output has a fixed +6 dB boost and an
+  8 kHz low-pass. The compressor does not lift below-threshold noise, and gate
+  release is short (220–450 ms) so note tails do not expose hum.
 - `DriveEffect` uses 4x oversampling (49-tap FIR), reduced max gain and a gentler
   output level. Raise these only if you verify headroom on the demo render.
 - Local `dp()` helpers in custom views return `Float`; use `.toInt()` for

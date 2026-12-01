@@ -37,7 +37,7 @@ class ChainConfig(
             },
             masterVolume = 1f,
             inputGainDb = 10f,
-            humMode = HUM_50,
+            humMode = HUM_AUTO,
             humDepth = 1f,
             highPassOn = true,
             limiterOn = true,
